@@ -16,7 +16,7 @@ Ideas for the next versions. Nothing here is implemented yet.
 
 ## Ideas
 
-- More ecosystems: PHP (Composer), Ruby (Bundler), .NET, Kotlin/Swift, C/C++ (CMake).
+- More ecosystems: Kotlin, Swift, C/C++ (CMake), Dart, Elixir.
 - Monorepo support (one section per workspace package).
 - Nested `.gitignore` files in the project tree.
 - More languages for the generated README (Spanish, German...).
