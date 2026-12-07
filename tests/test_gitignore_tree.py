@@ -1,0 +1,99 @@
+from readmeforge.gitignore import GitIgnore
+from readmeforge.tree import build_tree, walk_files
+
+
+def test_gitignore_basic_patterns():
+    gi = GitIgnore(
+        ["*.log", "build/", "/secret.txt", "docs/**/*.tmp", "!keep.log", "# comment", ""]
+    )
+    assert gi.is_ignored("debug.log")
+    assert gi.is_ignored("sub/dir/debug.log")  # unanchored: any depth
+    assert not gi.is_ignored("keep.log")  # negation
+    assert gi.is_ignored("build", is_dir=True)
+    assert not gi.is_ignored("build", is_dir=False)  # "build/" only matches folders
+    assert gi.is_ignored("secret.txt")
+    assert not gi.is_ignored("sub/secret.txt")  # leading "/" anchors to the root
+    assert gi.is_ignored("docs/a/b/x.tmp")
+    assert not gi.is_ignored("src/main.py")
+
+
+def test_gitignore_char_classes_and_escapes():
+    gi = GitIgnore(["file[0-9].txt", r"\#notacomment", "a?c"])
+    assert gi.is_ignored("file3.txt")
+    assert not gi.is_ignored("filex.txt")
+    assert gi.is_ignored("#notacomment")
+    assert gi.is_ignored("abc") and not gi.is_ignored("ac")
+
+
+def test_gitignore_missing_file_ignores_nothing(tmp_path):
+    gi = GitIgnore.from_file(tmp_path / ".gitignore")
+    assert not gi.is_ignored("anything")
+
+
+def make_project(root):
+    (root / "src" / "pkg").mkdir(parents=True)
+    (root / "src" / "pkg" / "core.py").write_text("")
+    (root / "tests").mkdir()
+    (root / "tests" / "test_core.py").write_text("")
+    (root / "README.md").write_text("")
+    (root / "main.py").write_text("")
+    for noisy in (
+        "node_modules/lib",
+        ".git/objects",
+        "venv/bin",
+        "dist",
+        "__pycache__",
+        "x.egg-info",
+    ):
+        (root / noisy).mkdir(parents=True)
+        (root / noisy / "junk.txt").write_text("")
+    (root / "secrets.env").write_text("")
+    (root / "out.log").write_text("")
+
+
+def test_tree_skips_noise_and_respects_gitignore(tmp_path):
+    project = tmp_path / "demo"
+    project.mkdir()
+    make_project(project)
+    (project / ".gitignore").write_text("*.log\nsecrets.env\n")
+    tree = build_tree(project, GitIgnore.from_file(project / ".gitignore"))
+    assert tree.splitlines()[0] == "demo/"
+    for hidden in (
+        "node_modules",
+        ".git/",
+        "venv",
+        "dist",
+        "__pycache__",
+        "egg-info",
+        "out.log",
+        "secrets.env",
+    ):
+        assert hidden not in tree
+    assert "├── src/" in tree and "│   └── pkg/" in tree
+    assert "core.py" in tree and "main.py" in tree
+    assert tree.splitlines()[-1].startswith("└── ")
+
+
+def test_tree_limits(tmp_path):
+    for i in range(20):
+        (tmp_path / f"f{i:02}.txt").write_text("")
+    tree = build_tree(tmp_path, max_entries=5)
+    assert "… (15 more)" in tree
+    deep = tmp_path / "a" / "b" / "c" / "d" / "e"
+    deep.mkdir(parents=True)
+    assert "e/" not in build_tree(tmp_path, max_depth=3, max_entries=50)
+
+
+def test_tree_does_not_follow_symlinked_folders(tmp_path):
+    real = tmp_path / "real"
+    real.mkdir()
+    (real / "inner.txt").write_text("")
+    (tmp_path / "link").symlink_to(real, target_is_directory=True)
+    tree = build_tree(tmp_path)
+    assert tree.count("inner.txt") == 1
+
+
+def test_walk_files_limit(tmp_path):
+    for i in range(10):
+        (tmp_path / f"{i}.py").write_text("")
+    assert len(list(walk_files(tmp_path, GitIgnore(), limit=4))) == 4
