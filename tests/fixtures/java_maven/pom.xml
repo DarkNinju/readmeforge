@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.example</groupId>
+  <artifactId>javademo</artifactId>
+  <version>1.0.0</version>
+  <description>A Maven demo.</description>
+  <properties><maven.compiler.release>17</maven.compiler.release></properties>
+  <licenses><license><name>Apache-2.0</name></license></licenses>
+  <scm><url>https://github.com/jane/javademo</url></scm>
+  <developers><developer><name>Jane Doe</name></developer></developers>
+  <dependencies>
+    <dependency><groupId>com.google.guava</groupId><artifactId>guava</artifactId><version>33.0.0-jre</version></dependency>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>${junit.version}</version><scope>test</scope></dependency>
+  </dependencies>
+</project>

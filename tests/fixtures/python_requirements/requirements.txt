@@ -1,0 +1,6 @@
+# runtime
+flask>=3.0
+requests==2.31.0  # http
+-r other.txt
+git+https://github.com/x/y.git
+

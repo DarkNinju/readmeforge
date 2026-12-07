@@ -1,0 +1,14 @@
+{
+  "name": "node-cli",
+  "version": "2.0.1",
+  "description": "A Node command line tool.",
+  "author": "Jane Doe <jane@example.org> (https://example.org)",
+  "license": "ISC",
+  "repository": { "type": "git", "url": "git+https://github.com/jane/node-cli.git" },
+  "keywords": ["cli", "node"],
+  "bin": { "nodecli": "./bin/cli.js" },
+  "scripts": { "test": "jest", "build": "tsc" },
+  "dependencies": { "commander": "^12.0.0" },
+  "devDependencies": { "jest": "^29.0.0" },
+  "engines": { "node": ">=18" }
+}

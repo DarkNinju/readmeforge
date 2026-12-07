@@ -1,0 +1,19 @@
+[tool.poetry]
+name = "poetic"
+version = "0.4.0"
+description = "A Poetry project."
+authors = ["Ada Lovelace <ada@example.org>"]
+license = "Apache-2.0"
+repository = "https://github.com/ada/poetic"
+
+[tool.poetry.dependencies]
+python = "^3.10"
+flask = { version = "^3.0", extras = ["async"] }
+click = "*"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "demo-tool"
+version = "1.2.3"
+description = "A demo command line tool."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Jane Doe", email = "jane@example.org" }, { name = "John Roe" }]
+keywords = ["demo", "cli"]
+dependencies = ["typer>=0.12", "rich", "requests[socks]>=2.31 ; python_version >= '3.9'"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff"]
+speedups = ["orjson"]
+
+[project.urls]
+Homepage = "https://example.org"
+Repository = "git+https://github.com/jane/demo-tool.git"
+
+[project.scripts]
+demo = "demo.cli:app"
