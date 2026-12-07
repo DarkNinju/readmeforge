@@ -1,3 +1,5 @@
+import pytest
+
 from readmeforge.gitignore import GitIgnore
 from readmeforge.tree import build_tree, walk_files
 
@@ -88,7 +90,10 @@ def test_tree_does_not_follow_symlinked_folders(tmp_path):
     real = tmp_path / "real"
     real.mkdir()
     (real / "inner.txt").write_text("")
-    (tmp_path / "link").symlink_to(real, target_is_directory=True)
+    try:
+        (tmp_path / "link").symlink_to(real, target_is_directory=True)
+    except OSError:
+        pytest.skip("symlinks are not available here (Windows without developer mode)")
     tree = build_tree(tmp_path)
     assert tree.count("inner.txt") == 1
 

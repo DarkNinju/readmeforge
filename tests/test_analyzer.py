@@ -99,7 +99,10 @@ def test_nothing_recognised(fixture_path):
         analyze(fixture_path("unrecognized"))
 
 
-@pytest.mark.skipif(os.geteuid() == 0, reason="root ignores file permissions")
+@pytest.mark.skipif(
+    not hasattr(os, "geteuid") or os.geteuid() == 0,
+    reason="needs POSIX permissions and a non-root user",
+)
 def test_unreadable_folder(tmp_path):
     locked = tmp_path / "locked"
     locked.mkdir()
