@@ -166,3 +166,40 @@ def test_broken_dart_and_elixir_manifests_only_warn(tmp_path):
     (tmp_path / "mix.exs").write_text("this is not elixir at all")
     info = analyze(tmp_path)
     assert info.warnings or info.name
+
+
+# --- Swift / CMake ----------------------------------------------------------------------------
+
+
+def test_swift_package(fixture_path):
+    from readmeforge.analyzer import analyze
+
+    info = analyze(fixture_path("swift_cli"))
+    assert (info.name, info.language, info.project_type) == ("swiftool", "Swift", "cli")
+    assert info.language_version == "Swift 5.9"
+    assert [(d.name, d.version) for d in info.dependencies] == [
+        ("swift-argument-parser", "1.3.0"),
+        ("Other", "2.0.0"),
+    ]
+    assert info.install_commands == ["swift build"] and info.usage_commands == [
+        "swift run swiftool"
+    ]
+
+
+def test_cmake_executable(fixture_path):
+    from readmeforge.analyzer import analyze
+
+    info = analyze(fixture_path("cmake_app"))
+    assert (info.name, info.language, info.version) == ("fastgrep", "C++", "2.1.0")
+    assert info.description == "A fast grep." and info.language_version == "C++20"
+    assert info.repository == "https://github.com/example/fastgrep"
+    assert [d.name for d in info.dependencies] == ["fmt"]  # Threads is part of the platform
+    assert info.test_commands == ["ctest --test-dir build"] and info.project_type == "cli"
+    assert info.usage_commands == ["./build/fastgrep"]
+
+
+def test_cmake_c_library(fixture_path):
+    from readmeforge.analyzer import analyze
+
+    info = analyze(fixture_path("cmake_c_lib"))
+    assert (info.language, info.project_type) == ("C", "library") and info.test_commands == []

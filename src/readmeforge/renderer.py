@@ -15,7 +15,7 @@ from readmeforge.fileutils import load_toml
 from readmeforge.models import ProjectInfo
 
 TEMPLATES = ("minimal", "standard", "detailed")
-LANGUAGES = ("en", "fr")
+LANGUAGES = ("en", "fr", "es", "de")
 _TEMPLATE_DIR = Path(__file__).parent / "templates"
 
 # language -> (badge colour, shields.io logo, logo colour)

@@ -38,6 +38,8 @@ errors = Console(stderr=True)
 class Lang(str, Enum):
     en = "en"
     fr = "fr"
+    es = "es"
+    de = "de"
 
 
 def _fail(message: str) -> typer.Exit:

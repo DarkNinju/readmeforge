@@ -1,6 +1,7 @@
 """Ecosystem detectors. Importing this package registers all of them."""
 
 from readmeforge.detectors import (  # noqa: F401
+    cpp,
     dart,
     dotnet,
     elixir,
@@ -11,6 +12,7 @@ from readmeforge.detectors import (  # noqa: F401
     python,
     ruby,
     rust,
+    swift,
 )
 from readmeforge.detectors.base import Detector, register, registered_detectors
 

@@ -3,11 +3,11 @@
 Ideas for the next versions. Nothing here is implemented yet.
 
 > Done since the first version: more ecosystems (PHP, Ruby, .NET), nested `.gitignore`
-> files, custom templates, the `update` command, Docker / `.env.example` detection, the opt-in `--ai` option, CI status badges, Dart / Flutter and Elixir, and `update --check`.
+> files, custom templates, the `update` command, Docker / `.env.example` detection, the opt-in `--ai` option, CI status badges, Dart / Flutter, Elixir, Swift, C / C++ (CMake), `update --check`, Spanish and German.
 
 ## Ideas
 
-- More ecosystems: Kotlin, Swift, C/C++ (CMake).
+- More ecosystems: Kotlin (Gradle already works), Zig, Haskell, Make-only C projects.
 - Monorepo support (one section per workspace package).
 - `--ai` for other providers or local models.
-- More languages for the generated README (Spanish, German...).
+- More languages for the generated README (Portuguese, Italian...).

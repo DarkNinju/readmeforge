@@ -29,7 +29,7 @@ MAX_DESCRIPTION = 400
 MAX_FEATURE = 160
 MIN_FEATURES, MAX_FEATURES = 2, 8
 
-_LANGUAGE_NAMES = {"en": "English", "fr": "French"}
+_LANGUAGE_NAMES = {"en": "English", "fr": "French", "es": "Spanish", "de": "German"}
 
 SYSTEM_PROMPT = (
     "You write the opening of a project's README from a JSON summary of the project.\n"

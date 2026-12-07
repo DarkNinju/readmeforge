@@ -99,7 +99,7 @@ def test_lang_and_template_options(project):
 
 
 def test_invalid_option_values_are_rejected(project):
-    assert runner.invoke(app, ["generate", str(project), "--lang", "de"]).exit_code == 2
+    assert runner.invoke(app, ["generate", str(project), "--lang", "xx"]).exit_code == 2
     bad = runner.invoke(app, ["generate", str(project), "--template", "x"])
     assert bad.exit_code == 1 and "Unknown template" in bad.output
 

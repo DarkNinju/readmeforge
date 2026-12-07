@@ -27,9 +27,32 @@ def test_every_fixture_renders_cleanly(project, template, lang):
     assert not re.search(r"{{|{%|}}|%}", markdown), "unrendered template syntax"
 
 
-def test_translations_have_the_same_keys():
-    en, fr = load_strings("en"), load_strings("fr")
-    assert {k: set(v) for k, v in en.items()} == {k: set(v) for k, v in fr.items()}
+@pytest.mark.parametrize("lang", [lang for lang in LANGUAGES if lang != "en"])
+def test_translations_have_the_same_keys(lang):
+    en, other = load_strings("en"), load_strings(lang)
+    assert {k: set(v) for k, v in en.items()} == {k: set(v) for k, v in other.items()}
+
+
+@pytest.mark.parametrize(
+    ("lang", "headings"),
+    [
+        ("es", ("## Características", "## Instalación", "## Uso", "## Licencia")),
+        ("de", ("## Funktionen", "## Installation", "## Verwendung", "## Lizenz")),
+    ],
+)
+def test_spanish_and_german_output(lang, headings):
+    markdown = render(analyze(FIXTURES / "python_pep621"), "standard", lang)
+    for heading in headings:
+        assert heading in markdown
+    assert "## Features" not in markdown
+
+
+@pytest.mark.parametrize("lang", ["es", "de"])
+def test_update_detects_the_new_languages(lang):
+    from readmeforge.updater import detect_language
+
+    markdown = render(analyze(FIXTURES / "python_pep621"), "standard", lang, markers=False)
+    assert detect_language(markdown) == lang
 
 
 def test_french_output():
@@ -123,7 +146,7 @@ def test_unknown_template_or_language():
     with pytest.raises(ValueError, match="Unknown template"):
         render(bare(), "fancy")
     with pytest.raises(ValueError, match="Unsupported language"):
-        render(bare(), "standard", "de")
+        render(bare(), "standard", "xx")
 
 
 def test_templates_are_packaged_in_the_wheel_layout():

@@ -7,7 +7,7 @@
 Point `readmeforge` at a project folder and get a clean, complete `README.md`.
 It reads what your project already says about itself (`pyproject.toml`, `package.json`,
 `Cargo.toml`, `go.mod`, `pom.xml`, your `LICENSE`, your Git remote...) and writes the
-boring parts for you, in English or French. **No network, no account, no API key.**
+boring parts for you, in English, French, Spanish or German. **No network, no account, no API key.**
 
 <!-- TODO: add a demo GIF here (e.g. recorded with VHS or asciinema), then uncomment:
 ![readmeforge demo](docs/demo.gif)
@@ -16,7 +16,8 @@ boring parts for you, in English or French. **No network, no account, no API key
 ## Features
 
 - **Detects the project**: Python, Node.js / TypeScript, Rust, Go, Java (Maven, Gradle), PHP
-  (Composer), Ruby (Bundler, gemspec), .NET (C#, F#), Dart / Flutter and Elixir, including mixed projects
+  (Composer), Ruby (Bundler, gemspec), .NET (C#, F#), Dart / Flutter, Elixir, Swift
+  and C / C++ (CMake), including mixed projects
   (the language with the most source files wins).
 - **Extracts the facts**: name, description, version, author, license, repository,
   dependencies, scripts and entry points.
@@ -29,7 +30,7 @@ boring parts for you, in English or French. **No network, no account, no API key
 - **Reads your LICENSE file** and recognises MIT, Apache-2.0, GPL, LGPL, AGPL, BSD, ISC, MPL, Unlicense.
 - **Draws the project tree**, skipping `node_modules`, `.git`, `venv`, `dist`... and honouring your
   `.gitignore` files (root and sub-folders).
-- **Three templates** (`minimal`, `standard`, `detailed`) in **English and French**, or bring
+- **Three templates** (`minimal`, `standard`, `detailed`) in **English, French, Spanish and German**, or bring
   [your own template](#your-own-template).
 - **Keeps your README up to date** with `readmeforge update`, which refreshes the generated
   parts and never touches what you wrote yourself.
@@ -72,7 +73,7 @@ readmeforge generate . --lang fr --template detailed -o docs/LISEZMOI.md --force
 | `-o, --output FILE` | File to write. Default: `<PATH>/README.md`. |
 | `--force` | Overwrite without asking. |
 | `--dry-run` | Print the result instead of writing a file. |
-| `--lang en\|fr` | Language of the README. Default: `en`. |
+| `--lang en\|fr\|es\|de` | Language of the README. Default: `en`. |
 | `--no-markers` | Do not add the invisible comments that `update` relies on. |
 | `--template NAME_OR_FILE` | `minimal`, `standard` (default), `detailed`, or the path of your own template. |
 | `--ai` | Let Claude write the description and the features. See [AI help](#ai-help---ai). |
@@ -213,7 +214,7 @@ readmeforge/
 │   ├── renderer.py       # Jinja2 -> Markdown
 │   ├── models.py         # ProjectInfo and friends (dataclasses)
 │   ├── detectors/        # one module per ecosystem
-│   └── templates/        # Jinja2 templates + English/French strings
+│   └── templates/        # Jinja2 templates + en, fr, es, de strings
 └── tests/                # pytest, with fake projects in tests/fixtures/
 ```
 

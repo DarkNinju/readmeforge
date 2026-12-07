@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(fastgrep VERSION 2.1.0 DESCRIPTION "A fast grep." HOMEPAGE_URL "https://github.com/example/fastgrep" LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(fmt REQUIRED)
+find_package(Threads REQUIRED)
+add_executable(fastgrep src/main.cpp)
+enable_testing()
+add_test(NAME basic COMMAND fastgrep --help)
