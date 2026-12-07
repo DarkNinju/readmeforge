@@ -25,6 +25,8 @@ boring parts for you, in English or French. **No network, no account, no API key
   `.gitignore` files (root and sub-folders).
 - **Three templates** (`minimal`, `standard`, `detailed`) in **English and French**, or bring
   [your own template](#your-own-template).
+- **Keeps your README up to date** with `readmeforge update`, which refreshes the generated
+  parts and never touches what you wrote yourself.
 - **Safe by default**: asks before overwriting a README, has a `--dry-run` mode, and never
   prints credentials found in a Git remote URL.
 - **Extensible**: one small class per ecosystem, see [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -63,7 +65,48 @@ readmeforge generate . --lang fr --template detailed -o docs/LISEZMOI.md --force
 | `--force` | Overwrite without asking. |
 | `--dry-run` | Print the result instead of writing a file. |
 | `--lang en\|fr` | Language of the README. Default: `en`. |
+| `--no-markers` | Do not add the invisible comments that `update` relies on. |
 | `--template NAME_OR_FILE` | `minimal`, `standard` (default), `detailed`, or the path of your own template. |
+
+### `update [PATH]`
+
+Your project changes (new version, new dependency, new files...) and your README should follow,
+without losing the paragraphs you wrote. `generate` wraps every section built from detected
+facts (title and badges, description, installation, usage, tree, license...) in invisible
+comments:
+
+```markdown
+<!-- readmeforge:start installation -->
+## Installation
+...
+<!-- readmeforge:end installation -->
+```
+
+`update` rewrites **only** those blocks and leaves the rest of the file byte for byte as it is:
+the Features and Contributing sections, any section you add, your own intro...
+
+```bash
+readmeforge update            # shows the diff, then asks before writing
+readmeforge update --dry-run  # shows the diff only
+readmeforge update -y         # no question (scripts, CI)
+```
+
+| Option | Description |
+| --- | --- |
+| `-o, --output FILE` | README to update. Default: `<PATH>/README.md`. |
+| `--add-missing` | Also insert generated sections your README does not have, after the section that precedes them. |
+| `-y, --yes` | Apply without asking. |
+| `--dry-run` | Show what would change, write nothing. |
+| `--lang`, `--template` | Default to what the README was generated with (stored in its first marker). |
+
+Good to know:
+
+- **Take a section over**: delete the two marker lines around it. From then on `update` keeps
+  your version (it shows up as `kept`).
+- **Hand-written README** (no markers): `update` changes nothing by itself. A section you
+  already have, under any recognised title (`Installation`, `## 📦 Install`, `Licence`...), is
+  kept as is; `--add-missing` appends the ones you lack, with markers, so they stay in sync later.
+- Windows line endings are preserved, and the file is written atomically.
 
 ### `analyze [PATH]`
 

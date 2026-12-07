@@ -121,7 +121,12 @@ ecosystem name to `tests/test_registry.py`.
 
 Templates live in `src/readmeforge/templates/`: `minimal`, `standard` and `detailed` assemble
 partials from `sections/`. All visible text is in `templates/i18n/en.toml` and `fr.toml`
-(a test checks that both files have the same keys). To add a language, add a new `xx.toml`
+(a test checks that both files have the same keys).
+
+Sections built from detected facts carry the `readmeforge:start/end` markers used by
+`readmeforge update` (see the top of each file in `sections/`). Sections people are expected to
+write or edit by hand (features, contributing) must stay unmarked, and a section that only shows
+a `TODO` placeholder must not be marked either (`{% set mark = ... %}`). To add a language, add a new `xx.toml`
 and list it in `LANGUAGES` in `renderer.py`.
 
 ## Pull requests
