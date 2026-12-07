@@ -104,3 +104,21 @@ def test_uv_lock_selects_uv(tmp_path):
 
 def test_not_matching_empty_folder(tmp_path):
     assert not PythonDetector().matches(tmp_path)
+
+
+def test_hatch_dynamic_version_is_read_from_the_declared_file(tmp_path):
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "__init__.py").write_text('__version__ = "4.5.6"\n')
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "x"\ndynamic = ["version"]\n'
+        '[tool.hatch.version]\npath = "pkg/__init__.py"\n'
+    )
+    assert detect(tmp_path).version == "4.5.6"
+
+
+def test_hatch_version_file_missing_is_not_an_error(tmp_path):
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "x"\ndynamic = ["version"]\n[tool.hatch.version]\npath = "nope.py"\n'
+    )
+    r = detect(tmp_path)
+    assert r.version is None and not r.warnings

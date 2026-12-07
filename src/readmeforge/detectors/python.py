@@ -91,9 +91,24 @@ class PythonDetector(Detector):
             installer = "poetry"
         elif "poetry" in backend:
             installer = "poetry"
+        if _version_missing(result):
+            result.version = self._hatch_version(path.parent, data)
         if "pytest" in data.get("tool", {}):
             result.test_commands = ["pytest"]
         return installer
+
+    @staticmethod
+    def _hatch_version(root: Path, data: dict[str, Any]) -> str | None:
+        """`dynamic = ["version"]` with hatch: read `__version__ = "x"` from the declared file."""
+        relative = data.get("tool", {}).get("hatch", {}).get("version", {}).get("path")
+        if not isinstance(relative, str):
+            return None
+        try:
+            text = read_text(root / relative)
+        except ParseError:
+            return None
+        match = re.search(r"""^__version__\s*=\s*['"]([^'"]+)['"]""", text, re.MULTILINE)
+        return match.group(1) if match else None
 
     def _pep621(self, project: dict[str, Any], data: dict[str, Any], r: DetectionResult) -> None:
         r.name = r.name or project.get("name")
@@ -270,6 +285,10 @@ class PythonDetector(Detector):
             if (root / script).is_file():
                 return f"python {script}"
         return None
+
+
+def _version_missing(result: DetectionResult) -> bool:
+    return result.version is None
 
 
 def _spec_version(spec: Any) -> str | None:
