@@ -31,6 +31,7 @@ def list_entries(
     directory: Path, root: Path, gitignore: GitIgnore
 ) -> tuple[list[Path], list[Path]]:
     """Return (folders, files) of a directory, sorted, noise removed. Never raises on I/O errors."""
+    gitignore.load_directory(directory, root)
     try:
         children = sorted(directory.iterdir(), key=lambda p: p.name.lower())
     except OSError:

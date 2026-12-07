@@ -102,3 +102,38 @@ def test_walk_files_limit(tmp_path):
     for i in range(10):
         (tmp_path / f"{i}.py").write_text("")
     assert len(list(walk_files(tmp_path, GitIgnore(), limit=4))) == 4
+
+
+def test_nested_gitignore_applies_only_inside_its_folder(tmp_path):
+    (tmp_path / "app").mkdir()
+    (tmp_path / "app" / ".gitignore").write_text("*.gen\n/local/\n")
+    (tmp_path / "app" / "a.gen").write_text("")
+    (tmp_path / "app" / "keep.txt").write_text("")
+    (tmp_path / "app" / "local").mkdir()
+    (tmp_path / "app" / "local" / "x").write_text("")
+    (tmp_path / "other").mkdir()
+    (tmp_path / "other" / "b.gen").write_text("")
+    (tmp_path / "root.gen").write_text("")
+    tree = build_tree(tmp_path)
+    assert "a.gen" not in tree and "local" not in tree  # ignored by app/.gitignore
+    assert "keep.txt" in tree
+    assert "b.gen" in tree and "root.gen" in tree  # app/.gitignore does not reach them
+
+
+def test_deeper_gitignore_can_reinclude(tmp_path):
+    (tmp_path / ".gitignore").write_text("*.log\n")
+    (tmp_path / "logs").mkdir()
+    (tmp_path / "logs" / ".gitignore").write_text("!important.log\n")
+    (tmp_path / "logs" / "important.log").write_text("")
+    (tmp_path / "logs" / "noise.log").write_text("")
+    tree = build_tree(tmp_path, GitIgnore.from_file(tmp_path / ".gitignore"))
+    assert "important.log" in tree and "noise.log" not in tree
+
+
+def test_nested_gitignore_also_filters_language_counting(tmp_path):
+    (tmp_path / "gen").mkdir()
+    (tmp_path / "gen" / ".gitignore").write_text("*\n")
+    (tmp_path / "gen" / "huge.py").write_text("")
+    (tmp_path / "ok.py").write_text("")
+    names = {p.name for p in walk_files(tmp_path, GitIgnore())}
+    assert "ok.py" in names and "huge.py" not in names
