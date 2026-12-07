@@ -189,3 +189,142 @@ def test_broken_custom_template_is_a_clean_error(project, tmp_path_factory):
     result = runner.invoke(app, ["generate", str(project), "--template", str(folder / "bad.md.j2")])
     assert result.exit_code == 1 and "Problem in template bad.md.j2" in result.output
     assert not (project / "README.md").exists()
+
+
+# --- update ----------------------------------------------------------------------
+
+
+def generate_readme(project, *args):
+    result = runner.invoke(app, ["generate", str(project), *args])
+    assert result.exit_code == 0, result.output
+    return project / "README.md"
+
+
+def bump_version(project, version):
+    manifest = project / "package.json"
+    manifest.write_text(manifest.read_text().replace('"1.0.0"', f'"{version}"'))
+
+
+def test_update_right_after_generate_changes_nothing(project):
+    generate_readme(project)
+    result = runner.invoke(app, ["update", str(project)])
+    assert result.exit_code == 0 and "Already up to date" in result.output
+
+
+def test_update_refreshes_generated_parts_and_keeps_your_text(project):
+    readme = generate_readme(project)
+    readme.write_text(readme.read_text().replace("## Features", "## Features\n\nMY OWN WORDS\n"))
+    bump_version(project, "2.5.0")
+    result = runner.invoke(app, ["update", str(project), "--yes"])
+    assert result.exit_code == 0, result.output
+    text = readme.read_text()
+    assert "version-2.5.0" in text and "version-1.0.0" not in text
+    assert "MY OWN WORDS" in text
+    assert "Updated" in result.output
+    assert not list(project.glob("*.tmp"))  # temporary file is gone
+
+
+def test_update_dry_run_shows_diff_and_writes_nothing(project):
+    readme = generate_readme(project)
+    before = readme.read_text()
+    bump_version(project, "3.0.0")
+    result = runner.invoke(app, ["update", str(project), "--dry-run"])
+    assert result.exit_code == 0
+    assert "+![License" in result.stdout and "version-3.0.0" in result.stdout
+    assert readme.read_text() == before
+
+
+def test_update_asks_before_writing(project):
+    readme = generate_readme(project)
+    before = readme.read_text()
+    bump_version(project, "4.0.0")
+    declined = runner.invoke(app, ["update", str(project)], input="n\n")
+    assert declined.exit_code == 1 and "Nothing written" in declined.output
+    assert readme.read_text() == before
+    accepted = runner.invoke(app, ["update", str(project)], input="y\n")
+    assert accepted.exit_code == 0 and "version-4.0.0" in readme.read_text()
+
+
+def test_update_without_an_answer_does_not_write(project):
+    readme = generate_readme(project)
+    bump_version(project, "5.0.0")
+    result = runner.invoke(app, ["update", str(project)], input="")
+    assert result.exit_code == 1 and "version-1.0.0" in readme.read_text()
+
+
+def test_update_keeps_windows_line_endings(project):
+    readme = generate_readme(project)
+    readme.write_bytes(readme.read_bytes().replace(b"\n", b"\r\n"))
+    bump_version(project, "6.0.0")
+    assert runner.invoke(app, ["update", str(project), "-y"]).exit_code == 0
+    data = readme.read_bytes()
+    assert b"version-6.0.0" in data
+    assert b"\r\n" in data and b"\n" not in data.replace(b"\r\n", b"")
+
+
+def test_update_reuses_template_and_language_of_the_readme(project):
+    readme = generate_readme(project, "--template", "detailed", "--lang", "fr")
+    bump_version(project, "7.0.0")
+    assert runner.invoke(app, ["update", str(project), "-y"]).exit_code == 0
+    text = readme.read_text()
+    assert "## Sommaire" in text and "## Licence" in text and "version-7.0.0" in text
+
+
+def test_update_flags_override_the_readme_settings(project):
+    generate_readme(project)
+    result = runner.invoke(
+        app, ["update", str(project), "--lang", "fr", "--template", "minimal", "--dry-run"]
+    )
+    assert result.exit_code == 0 and "Licence" in result.stdout
+
+
+def test_update_on_a_hand_written_readme_only_reports(project):
+    readme = project / "README.md"
+    readme.write_text("# mine\n\n## Installation\n\nrun make\n")
+    result = runner.invoke(app, ["update", str(project)])
+    assert result.exit_code == 0 and "Already up to date" in result.output
+    assert "Use --add-missing" in result.output
+    assert readme.read_text() == "# mine\n\n## Installation\n\nrun make\n"
+
+
+def test_update_add_missing(project):
+    readme = project / "README.md"
+    readme.write_text("# mine\n\n## Installation\n\nrun make\n")
+    result = runner.invoke(app, ["update", str(project), "--add-missing", "-y"])
+    assert result.exit_code == 0, result.output
+    text = readme.read_text()
+    assert "run make" in text and "## License" in text and "## Project structure" in text
+
+
+def test_update_without_readme_is_a_clean_error(project):
+    result = runner.invoke(app, ["update", str(project)])
+    assert result.exit_code == 1 and "No README" in result.output and "generate" in result.output
+
+
+def test_update_custom_template_must_be_repeated(project, tmp_path_factory):
+    folder = tmp_path_factory.mktemp("tpl")
+    template = folder / "t.md.j2"
+    template.write_text(
+        "{% include 'sections/header.md.j2' %}{% include 'sections/license.md.j2' %}"
+    )
+    generate_readme(project, "--template", str(template))
+    result = runner.invoke(app, ["update", str(project), "-y"])
+    assert result.exit_code == 1 and "custom template" in result.output
+    again = runner.invoke(app, ["update", str(project), "--template", str(template), "-y"])
+    assert again.exit_code == 0
+
+
+def test_update_not_utf8(project):
+    (project / "README.md").write_bytes(b"\xff\xfe bad")
+    result = runner.invoke(app, ["update", str(project)])
+    assert result.exit_code == 1 and "not UTF-8" in result.output
+
+
+def test_update_unrecognised_project(tmp_path):
+    result = runner.invoke(app, ["update", str(tmp_path)])
+    assert result.exit_code == 1 and "No known project file" in result.output
+
+
+def test_generate_without_markers(project):
+    readme = generate_readme(project, "--no-markers")
+    assert "readmeforge" not in readme.read_text()

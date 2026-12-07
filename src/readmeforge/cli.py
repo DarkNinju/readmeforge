@@ -1,6 +1,9 @@
 """Command-line entry point (Typer + Rich)."""
 
+import contextlib
+import difflib
 import json
+import shutil
 import sys
 from enum import Enum
 from pathlib import Path
@@ -18,6 +21,7 @@ from readmeforge.analyzer import analyze
 from readmeforge.errors import ReadmeforgeError
 from readmeforge.models import ProjectInfo
 from readmeforge.renderer import render
+from readmeforge.updater import detect_language, read_meta, update_readme
 
 app = typer.Typer(
     name="readmeforge",
@@ -79,11 +83,18 @@ def generate(
             help="minimal, standard or detailed - or the path of your own Jinja2 template.",
         ),
     ] = "standard",
+    no_markers: Annotated[
+        bool,
+        typer.Option(
+            "--no-markers",
+            help="Do not add the invisible comments that let `update` refresh sections later.",
+        ),
+    ] = False,
 ) -> None:
     """Generate a README.md for the project in PATH."""
     try:
         info = analyze(path)
-        markdown = render(info, template, lang.value)
+        markdown = render(info, template, lang.value, markers=not no_markers)
     except (ReadmeforgeError, ValueError) as exc:
         raise _fail(str(exc)) from exc
 
@@ -93,7 +104,9 @@ def generate(
 
     if dry_run:
         _show_markdown(markdown)
-        errors.print(f"[dim]Dry run: nothing written (would write {escape(str(target))}).[/]")
+        errors.print(
+            f"[dim]Dry run: nothing written (would write {escape(str(target))}).[/]", soft_wrap=True
+        )
         return
 
     if target.is_dir():
@@ -112,7 +125,139 @@ def generate(
         target.write_text(markdown, encoding="utf-8", newline="\n")
     except OSError as exc:
         raise _fail(f"Cannot write {target}: {exc.strerror or exc}") from exc
-    console.print(f"[green]✔[/] Wrote [bold]{escape(str(target))}[/]")
+    console.print(f"[green]✔[/] Wrote [bold]{escape(str(target))}[/]", soft_wrap=True)
+
+
+_STATUS_STYLE = {
+    "updated": "[green]updated[/]",
+    "unchanged": "[dim]unchanged[/]",
+    "kept": "[cyan]kept[/] [dim](your own version)[/]",
+    "missing": "[yellow]missing[/]",
+    "added": "[green]added[/]",
+}
+
+
+@app.command()
+def update(
+    path: Annotated[
+        Path, typer.Argument(help="Project folder to analyze.", show_default="current folder")
+    ] = Path("."),
+    output: Annotated[
+        Path | None,
+        typer.Option("--output", "-o", help="README to update.", show_default="<PATH>/README.md"),
+    ] = None,
+    add_missing: Annotated[
+        bool,
+        typer.Option("--add-missing", help="Also insert generated sections your README lacks."),
+    ] = False,
+    yes: Annotated[bool, typer.Option("--yes", "-y", help="Apply without asking.")] = False,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Show what would change, write nothing.")
+    ] = False,
+    lang: Annotated[
+        Lang | None,
+        typer.Option("--lang", help="Language of the sections.", show_default="from the README"),
+    ] = None,
+    template: Annotated[
+        str | None,
+        typer.Option("--template", help="Template to use.", show_default="from the README"),
+    ] = None,
+) -> None:
+    """Refresh the generated parts of an existing README and keep everything you wrote.
+
+    Only the blocks wrapped in <!-- readmeforge:start ... --> markers are rewritten.
+    Remove the two marker lines around a section to take it over for good.
+    """
+    try:
+        info = analyze(path)
+    except ReadmeforgeError as exc:
+        raise _fail(str(exc)) from exc
+    target = output if output is not None else info.path / "README.md"
+    if not target.is_file():
+        raise _fail(f"No README at {target}. Create one first with: readmeforge generate {path}")
+
+    existing, crlf = _read_text(target)
+    meta = read_meta(existing)
+    chosen_template = template or meta.get("template") or "standard"
+    if chosen_template == "custom":
+        raise _fail("This README came from a custom template: pass it again with --template PATH.")
+    chosen_lang = lang.value if lang else meta.get("lang") or detect_language(existing)
+    try:
+        generated = render(info, chosen_template, chosen_lang)
+    except ValueError as exc:
+        raise _fail(str(exc)) from exc
+    for warning in info.warnings:
+        errors.print(f"[yellow]Warning:[/] {escape(warning)}", soft_wrap=True)
+
+    result = update_readme(existing, generated, add_missing=add_missing)
+    report = Table(title=escape(str(target)), title_justify="left", header_style="bold")
+    report.add_column("Section")
+    report.add_column("Status")
+    for change in result.changes:
+        report.add_row(change.key, _STATUS_STYLE[change.status])
+    errors.print(report)
+    missing = [c.key for c in result.changes if c.status == "missing"]
+    if missing:
+        errors.print(f"[dim]Not in your README: {', '.join(missing)}. Use --add-missing to add.[/]")
+
+    if not result.changed:
+        errors.print("[green]✔[/] Already up to date.")
+        return
+    diff = "".join(
+        difflib.unified_diff(
+            existing.splitlines(keepends=True),
+            result.text.splitlines(keepends=True),
+            fromfile=str(target),
+            tofile=f"{target} (updated)",
+        )
+    )
+    _show_diff(diff)
+    if dry_run:
+        errors.print("[dim]Dry run: nothing written.[/]")
+        return
+    if not yes:
+        try:
+            apply = typer.confirm("Apply these changes?", default=False)
+        except typer.Abort:
+            apply = False
+            errors.print("[dim]No answer given. Use --yes to apply without asking.[/]")
+        if not apply:
+            errors.print("Nothing written.")
+            raise typer.Exit(code=1)
+    _write_atomic(target, result.text, crlf)
+    console.print(f"[green]✔[/] Updated [bold]{escape(str(target))}[/]", soft_wrap=True)
+
+
+def _read_text(path: Path) -> tuple[str, bool]:
+    """Read a README as UTF-8 and remember whether it used Windows line endings."""
+    try:
+        raw = path.read_bytes().decode("utf-8")
+    except OSError as exc:
+        raise _fail(f"Cannot read {path}: {exc.strerror or exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise _fail(f"{path} is not UTF-8 text.") from exc
+    return raw.replace("\r\n", "\n"), "\r\n" in raw
+
+
+def _write_atomic(path: Path, text: str, crlf: bool) -> None:
+    """Write next to the file, then rename: a crash never leaves a half-written README."""
+    data = (text.replace("\n", "\r\n") if crlf else text).encode("utf-8")
+    temp = path.with_name(path.name + ".tmp")
+    try:
+        temp.write_bytes(data)
+        shutil.copymode(path, temp)
+        temp.replace(path)
+    except OSError as exc:
+        with contextlib.suppress(OSError):
+            temp.unlink(missing_ok=True)
+        raise _fail(f"Cannot write {path}: {exc.strerror or exc}") from exc
+
+
+def _show_diff(diff: str) -> None:
+    if sys.stdout.isatty():
+        console.print(Syntax(diff, "diff", word_wrap=True, background_color="default"))
+    else:
+        sys.stdout.write(diff)
 
 
 def _show_markdown(markdown: str) -> None:

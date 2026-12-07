@@ -71,12 +71,18 @@ def build_tree(
     max_entries: int = 12,
     max_lines: int = 60,
 ) -> str:
-    """Draw the project tree with box characters, e.g. for a README code block."""
+    """Draw the project tree with box characters, e.g. for a README code block.
+
+    README.md is always listed at the root, even before it exists, so that the tree does not
+    change the moment the generated README is written.
+    """
     gitignore = gitignore or GitIgnore()
     lines = [f"{root.name}/"]
 
     def render(directory: Path, prefix: str, depth: int) -> None:
         folders, files = list_entries(directory, root, gitignore)
+        if directory == root and not any(f.name == "README.md" for f in files):
+            files = sorted([*files, root / "README.md"], key=lambda p: p.name.lower())
         items = folders + files
         shown = items[:max_entries]
         hidden = len(items) - len(shown)

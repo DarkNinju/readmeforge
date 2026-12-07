@@ -80,7 +80,7 @@ def test_tree_limits(tmp_path):
     for i in range(20):
         (tmp_path / f"f{i:02}.txt").write_text("")
     tree = build_tree(tmp_path, max_entries=5)
-    assert "… (15 more)" in tree
+    assert "… (16 more)" in tree  # 20 files + the always-listed README.md - 5 shown
     deep = tmp_path / "a" / "b" / "c" / "d" / "e"
     deep.mkdir(parents=True)
     assert "e/" not in build_tree(tmp_path, max_depth=3, max_entries=50)
@@ -137,3 +137,11 @@ def test_nested_gitignore_also_filters_language_counting(tmp_path):
     (tmp_path / "ok.py").write_text("")
     names = {p.name for p in walk_files(tmp_path, GitIgnore())}
     assert "ok.py" in names and "huge.py" not in names
+
+
+def test_readme_is_always_listed_even_before_it_exists(tmp_path):
+    (tmp_path / "main.py").write_text("")
+    before = build_tree(tmp_path)
+    assert "README.md" in before
+    (tmp_path / "README.md").write_text("")
+    assert build_tree(tmp_path) == before  # the tree does not change once README.md is written
