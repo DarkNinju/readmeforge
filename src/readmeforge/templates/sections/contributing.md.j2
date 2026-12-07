@@ -1,0 +1,12 @@
+## {{ t.sections.contributing }}
+
+{{ t.text.contributing_intro }}
+
+1. {{ t.text.contributing_fork }}
+2. {{ t.text.contributing_tests.format(command=p.test_commands[0]) if p.test_commands else t.text.contributing_changes }}
+3. {{ t.text.contributing_pr }}
+{% if "CONTRIBUTING.md" in p.existing_files %}
+
+{{ t.text.contributing_guide }}
+{% endif %}
+

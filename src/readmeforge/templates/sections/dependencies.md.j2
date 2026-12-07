@@ -1,0 +1,15 @@
+## {{ t.sections.dependencies }}
+
+{% for title, deps in dependency_groups %}
+**{{ title }}**
+
+| {{ t.text.col_package }} | {{ t.text.col_version }} |
+| --- | --- |
+{% for dep in deps[:30] %}
+| {{ dep.name | cell }} | {{ (dep.version or "—") | cell }} |
+{% endfor %}
+{% if deps | length > 30 %}
+| {{ t.text.more.format(count=deps | length - 30) }} | |
+{% endif %}
+
+{% endfor %}

@@ -1,0 +1,10 @@
+## {{ t.sections.testing }}
+
+{{ t.text.run_tests }}
+
+```bash
+{% for command in p.test_commands %}
+{{ command }}
+{% endfor %}
+```
+

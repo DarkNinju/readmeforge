@@ -1,0 +1,6 @@
+## {{ t.sections.toc }}
+
+{% for key in toc %}
+- [{{ t.sections[key] }}](#{{ t.sections[key] | anchor }})
+{% endfor %}
+

@@ -1,0 +1,17 @@
+## {{ t.sections.license }}
+
+{% if p.license %}
+{{ t.text.license_text.format(license=p.license) }}{% if p.license_file %} {{ t.text.license_see.format(file=p.license_file) }}{% endif %}
+
+
+{% elif p.license_file %}
+{{ t.text.license_see.format(file=p.license_file) }}
+
+{% else %}
+<!-- {{ t.text.todo_license }} -->
+
+{% endif %}
+
+{% if p.author %}
+{{ t.text.author_line.format(author=p.author) }}
+{% endif %}

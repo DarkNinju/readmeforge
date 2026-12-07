@@ -1,0 +1,12 @@
+## {{ t.sections.usage }}
+
+{% if p.usage_commands %}
+```bash
+{% for command in p.usage_commands %}
+{{ command }}
+{% endfor %}
+```
+{% else %}
+<!-- {{ t.text.todo_usage }} -->
+{% endif %}
+

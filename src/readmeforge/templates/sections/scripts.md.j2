@@ -1,0 +1,8 @@
+## {{ t.sections.scripts }}
+
+| {{ t.text.col_name }} | {{ t.text.col_command }} |
+| --- | --- |
+{% for script in p.scripts %}
+| `{{ script.name | cell }}` | `{{ script.command | cell }}` |
+{% endfor %}
+

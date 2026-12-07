@@ -1,0 +1,21 @@
+{% include "sections/header.md.j2" %}
+{% include "sections/description.md.j2" %}
+{% include "sections/toc.md.j2" %}
+{% include "sections/features.md.j2" %}
+{% if p.language_version or p.install_commands %}
+{% include "sections/requirements.md.j2" %}
+{% endif %}
+{% include "sections/installation.md.j2" %}
+{% include "sections/usage.md.j2" %}
+{% if p.scripts %}
+{% include "sections/scripts.md.j2" %}
+{% endif %}
+{% if p.test_commands %}
+{% include "sections/testing.md.j2" %}
+{% endif %}
+{% if dependency_groups %}
+{% include "sections/dependencies.md.j2" %}
+{% endif %}
+{% include "sections/structure.md.j2" %}
+{% include "sections/contributing.md.j2" %}
+{% include "sections/license.md.j2" %}

@@ -1,0 +1,16 @@
+## {{ t.sections.installation }}
+
+{% if p.language_version and show_requires %}
+{{ t.text.requires.format(runtime=p.language_version) }}
+
+{% endif %}
+```bash
+{% if p.repository %}
+git clone {{ p.repository }}.git
+cd {{ repo_dir }}
+{% endif %}
+{% for command in p.install_commands %}
+{{ command }}
+{% endfor %}
+```
+

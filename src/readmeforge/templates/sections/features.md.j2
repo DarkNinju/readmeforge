@@ -1,0 +1,9 @@
+## {{ t.sections.features }}
+
+<!-- {{ t.text.todo_features }} -->
+{% for entry in p.entry_points[:3] %}
+- {{ t.text.cli_feature.format(name=entry.name) }}
+{% else %}
+- …
+{% endfor %}
+
