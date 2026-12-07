@@ -1,3 +1,6 @@
+{% set mark = markers %}
+{% if mark %}<!-- readmeforge:start installation -->
+{% endif %}
 ## {{ t.sections.installation }}
 
 {% if p.language_version and show_requires %}
@@ -13,4 +16,7 @@ cd {{ repo_dir }}
 {{ command }}
 {% endfor %}
 ```
+
+{% if mark %}<!-- readmeforge:end installation -->
+{% endif %}
 

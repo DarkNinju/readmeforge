@@ -1,6 +1,13 @@
+{% set mark = markers %}
+{% if mark %}<!-- readmeforge:start header{{ meta }} -->
+{% endif %}
 # {{ p.name }}
 
 {% if badges %}
 {{ badges | join(" ") }}
 
 {% endif %}
+
+{% if mark %}<!-- readmeforge:end header -->
+{% endif %}
+

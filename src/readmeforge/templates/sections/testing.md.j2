@@ -1,3 +1,6 @@
+{% set mark = markers %}
+{% if mark %}<!-- readmeforge:start testing -->
+{% endif %}
 ## {{ t.sections.testing }}
 
 {{ t.text.run_tests }}
@@ -7,4 +10,7 @@
 {{ command }}
 {% endfor %}
 ```
+
+{% if mark %}<!-- readmeforge:end testing -->
+{% endif %}
 

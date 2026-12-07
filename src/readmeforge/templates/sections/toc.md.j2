@@ -1,6 +1,12 @@
+{% set mark = markers %}
+{% if mark %}<!-- readmeforge:start toc -->
+{% endif %}
 ## {{ t.sections.toc }}
 
 {% for key in toc %}
 - [{{ t.sections[key] }}](#{{ t.sections[key] | anchor }})
 {% endfor %}
+
+{% if mark %}<!-- readmeforge:end toc -->
+{% endif %}
 

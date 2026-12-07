@@ -1,3 +1,6 @@
+{% set mark = markers %}
+{% if mark %}<!-- readmeforge:start dependencies -->
+{% endif %}
 ## {{ t.sections.dependencies }}
 
 {% for title, deps in dependency_groups %}
@@ -13,3 +16,7 @@
 {% endif %}
 
 {% endfor %}
+
+{% if mark %}<!-- readmeforge:end dependencies -->
+{% endif %}
+

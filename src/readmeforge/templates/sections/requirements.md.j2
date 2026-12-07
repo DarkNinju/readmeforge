@@ -1,3 +1,6 @@
+{% set mark = markers %}
+{% if mark %}<!-- readmeforge:start requirements -->
+{% endif %}
 ## {{ t.sections.requirements }}
 
 {% if p.language_version %}
@@ -6,4 +9,7 @@
 {% for command in p.install_commands[:1] if not command.startswith(".") %}
 - `{{ command.split()[0] }}`
 {% endfor %}
+
+{% if mark %}<!-- readmeforge:end requirements -->
+{% endif %}
 

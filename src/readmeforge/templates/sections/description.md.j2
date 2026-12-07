@@ -1,3 +1,6 @@
+{% set mark = markers and p.description %}
+{% if mark %}<!-- readmeforge:start description -->
+{% endif %}
 {% if p.description %}
 {{ p.description }}
 
@@ -5,3 +8,7 @@
 <!-- {{ t.text.todo_description }} -->
 
 {% endif %}
+
+{% if mark %}<!-- readmeforge:end description -->
+{% endif %}
+

@@ -1,3 +1,6 @@
+{% set mark = markers %}
+{% if mark %}<!-- readmeforge:start scripts -->
+{% endif %}
 ## {{ t.sections.scripts }}
 
 | {{ t.text.col_name }} | {{ t.text.col_command }} |
@@ -5,4 +8,7 @@
 {% for script in p.scripts %}
 | `{{ script.name | cell }}` | `{{ script.command | cell }}` |
 {% endfor %}
+
+{% if mark %}<!-- readmeforge:end scripts -->
+{% endif %}
 

@@ -21,7 +21,7 @@ def bare(**overrides) -> ProjectInfo:
 @pytest.mark.parametrize("lang", LANGUAGES)
 def test_every_fixture_renders_cleanly(project, template, lang):
     markdown = render(analyze(FIXTURES / project), template, lang)
-    assert markdown.startswith("# ")
+    assert "\n# " in "\n" + markdown, "missing title"
     assert markdown.endswith("\n") and not markdown.endswith("\n\n")
     assert "\n\n\n" not in markdown
     assert not re.search(r"{{|{%|}}|%}", markdown), "unrendered template syntax"
@@ -147,3 +147,33 @@ def test_custom_template_syntax_error(tmp_path):
     template.write_text("{% if %}")
     with pytest.raises(ValueError, match=r"Problem in template bad\.md\.j2"):
         render(bare(), str(template))
+
+
+def test_markers_wrap_only_sections_built_from_detected_facts():
+    markdown = render(analyze(FIXTURES / "python_pep621"), "standard", "en")
+    starts = re.findall(r"<!-- readmeforge:start (\w+)", markdown)
+    ends = re.findall(r"<!-- readmeforge:end (\w+) -->", markdown)
+    assert (
+        starts == ends == ["header", "description", "installation", "usage", "structure", "license"]
+    )
+    assert "<!-- readmeforge:start header template=standard lang=en -->" in markdown
+    # sections people are expected to edit by hand are never marked
+    assert "readmeforge:start features" not in markdown
+    assert "readmeforge:start contributing" not in markdown
+
+
+def test_todo_placeholders_are_never_inside_markers():
+    markdown = render(bare(), "standard")
+    assert "readmeforge:start description" not in markdown  # no description detected
+    assert "readmeforge:start usage" not in markdown  # no usage commands detected
+
+
+def test_blank_line_around_markers():
+    markdown = render(analyze(FIXTURES / "node_cli"), "detailed")
+    assert "\n\n<!-- readmeforge:end" in markdown
+    assert re.search(r"<!-- readmeforge:end \w+ -->\n\n", markdown)
+
+
+def test_markers_can_be_turned_off():
+    markdown = render(analyze(FIXTURES / "node_cli"), "detailed", markers=False)
+    assert "readmeforge" not in markdown

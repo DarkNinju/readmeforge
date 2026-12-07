@@ -1,3 +1,6 @@
+{% set mark = markers and p.usage_commands %}
+{% if mark %}<!-- readmeforge:start usage -->
+{% endif %}
 ## {{ t.sections.usage }}
 
 {% if p.usage_commands %}
@@ -8,5 +11,8 @@
 ```
 {% else %}
 <!-- {{ t.text.todo_usage }} -->
+{% endif %}
+
+{% if mark %}<!-- readmeforge:end usage -->
 {% endif %}
 

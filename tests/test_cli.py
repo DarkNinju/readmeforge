@@ -34,14 +34,14 @@ def test_generate_writes_readme(project):
     result = runner.invoke(app, ["generate", str(project)])
     assert result.exit_code == 0, result.output
     written = (project / "README.md").read_text(encoding="utf-8")
-    assert written.startswith("# tmp-app\n")
+    assert "\n# tmp-app\n" in "\n" + written
     assert "package.json" in written and "## Installation" in written
 
 
 def test_dry_run_prints_and_writes_nothing(project):
     result = runner.invoke(app, ["generate", str(project), "--dry-run"])
     assert result.exit_code == 0
-    assert result.stdout.startswith("# tmp-app")
+    assert "# tmp-app" in result.stdout
     assert not (project / "README.md").exists()
 
 

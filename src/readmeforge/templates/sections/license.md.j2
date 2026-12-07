@@ -1,3 +1,6 @@
+{% set mark = markers %}
+{% if mark %}<!-- readmeforge:start license -->
+{% endif %}
 ## {{ t.sections.license }}
 
 {% if p.license %}
@@ -15,3 +18,7 @@
 {% if p.author %}
 {{ t.text.author_line.format(author=p.author) }}
 {% endif %}
+
+{% if mark %}<!-- readmeforge:end license -->
+{% endif %}
+

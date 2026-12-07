@@ -98,10 +98,14 @@ def _repo_dir(info: ProjectInfo) -> str:
     return info.name
 
 
-def render(info: ProjectInfo, template: str = "standard", lang: str = "en") -> str:
+def render(
+    info: ProjectInfo, template: str = "standard", lang: str = "en", markers: bool = True
+) -> str:
     """Render the README for `info`.
 
-    `template` is a built-in name or the path of your own Jinja2 file. Raises ValueError for an
+    `template` is a built-in name or the path of your own Jinja2 file. With `markers`, the
+    sections that come from detected facts are wrapped in invisible HTML comments so that
+    `readmeforge update` can refresh them later without touching the rest. Raises ValueError for an
     unknown template or language, or when a custom template is broken.
     """
     custom: Path | None = None
@@ -141,6 +145,8 @@ def render(info: ProjectInfo, template: str = "standard", lang: str = "en") -> s
         "show_requires": template != "detailed",
         "dependency_groups": dependency_groups,
         "toc": toc,
+        "markers": markers,
+        "meta": f" template={'custom' if custom else template} lang={lang}",
     }
     try:
         env = _environment(custom.parent if custom else None)
