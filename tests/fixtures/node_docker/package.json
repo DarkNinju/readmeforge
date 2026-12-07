@@ -1,0 +1,1 @@
+{ "name": "docker-app", "version": "1.0.0", "description": "A dockerised app.", "scripts": { "start": "node index.js" }, "dependencies": { "express": "^4.0.0" } }

@@ -9,6 +9,7 @@ from typing import TypeVar
 
 from readmeforge.detectors import Detector, registered_detectors
 from readmeforge.errors import NothingDetectedError, ProjectAccessError, ProjectNotFoundError
+from readmeforge.extras import detect_docker, detect_env
 from readmeforge.git_utils import read_remote_url
 from readmeforge.gitignore import GitIgnore
 from readmeforge.license_utils import detect_license, normalize_license_name
@@ -48,6 +49,8 @@ def analyze(path: Path | str) -> ProjectInfo:
     info = _merge(root, ordered)
     _apply_license(root, info)
     info.repository = info.repository or read_remote_url(root)
+    info.env_file, info.env_vars = detect_env(root)
+    info.docker = detect_docker(root, info.name, info.env_file)
     info.existing_files = [f for f in _NOTEWORTHY_FILES if (root / f).is_file()]
     info.tree = build_tree(root, gitignore)
     return info

@@ -20,6 +20,9 @@ boring parts for you, in English or French. **No network, no account, no API key
   (the language with the most source files wins).
 - **Extracts the facts**: name, description, version, author, license, repository,
   dependencies, scripts and entry points.
+- **Docker and environment variables**: reads your `Dockerfile`, Compose file and `.env.example`
+  and writes the Docker and Configuration sections (variable table with the comments you
+  already wrote). The real `.env` is never read, and secret-looking values are never copied.
 - **Reads your LICENSE file** and recognises MIT, Apache-2.0, GPL, LGPL, AGPL, BSD, ISC, MPL, Unlicense.
 - **Draws the project tree**, skipping `node_modules`, `.git`, `venv`, `dist`... and honouring your
   `.gitignore` files (root and sub-folders).
@@ -122,6 +125,7 @@ Shows what was detected. Add `--json` to get the result as JSON for your own scr
 | Requirements | | | ✔ |
 | Installation | ✔ | ✔ | ✔ |
 | Usage | | ✔ | ✔ |
+| Configuration (`.env.example`), Docker | | ✔ | ✔ |
 | Scripts, tests, dependencies | | | ✔ |
 | Project structure | | ✔ | ✔ |
 | Contributing | | ✔ | ✔ |

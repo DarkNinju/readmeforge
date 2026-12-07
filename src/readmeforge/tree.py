@@ -16,7 +16,7 @@ IGNORED_DIRS = frozenset(
         "htmlcov", "vendor", ".terraform",
     }
 )  # fmt: skip
-IGNORED_PATTERNS = ("*.egg-info", "*.pyc", ".DS_Store", "Thumbs.db")
+IGNORED_PATTERNS = ("*.egg-info", "*.pyc", ".DS_Store", "Thumbs.db", ".env", ".env.local")
 
 
 def _skip(name: str, relative: str, is_dir: bool, gitignore: GitIgnore) -> bool:

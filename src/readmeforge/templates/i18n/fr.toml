@@ -1,4 +1,6 @@
 [sections]
+configuration = "Configuration"
+docker = "Docker"
 toc = "Sommaire"
 features = "Fonctionnalités"
 requirements = "Prérequis"
@@ -12,6 +14,14 @@ contributing = "Contribution"
 license = "Licence"
 
 [text]
+env_intro = "Copiez `{file}` vers `.env` et ajustez les valeurs :"
+env_col_variable = "Variable"
+env_col_description = "Description"
+env_col_example = "Exemple"
+docker_compose = "Le projet fournit un fichier Docker Compose (`{file}`). Lancez-le avec :"
+docker_services = "Services : {services}."
+docker_image = "Construisez l'image et lancez un conteneur :"
+docker_ports = "Ports : {ports}."
 todo_description = "TODO : décrire en une ou deux phrases ce que fait ce projet."
 todo_features = "TODO : lister les principales fonctionnalités du projet."
 todo_usage = "TODO : montrer un court exemple d'utilisation du projet."

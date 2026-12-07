@@ -126,6 +126,10 @@ def render(
     if info.language_version or info.install_commands:
         toc.append("requirements")
     toc += ["installation", "usage"]
+    if info.env_vars:
+        toc.append("configuration")
+    if info.docker:
+        toc.append("docker")
     if info.scripts:
         toc.append("scripts")
     if info.test_commands:

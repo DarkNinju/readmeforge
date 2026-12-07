@@ -39,6 +39,12 @@ _ALIASES = {
     "licence": "license",
     "contents": "toc",
     "contribute": "contributing",
+    "environment variables": "configuration",
+    "environment": "configuration",
+    "config": "configuration",
+    "env": "configuration",
+    "docker compose": "docker",
+    "containers": "docker",
 }
 
 

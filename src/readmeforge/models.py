@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from readmeforge.extras import DockerInfo, EnvVar
 
 
 @dataclass(frozen=True)
@@ -84,6 +87,9 @@ class ProjectInfo:
     existing_files: list[str] = field(default_factory=list)
     tree: str = ""
     warnings: list[str] = field(default_factory=list)
+    docker: DockerInfo | None = None
+    env_file: str | None = None
+    env_vars: list[EnvVar] = field(default_factory=list)
 
     @property
     def runtime_dependencies(self) -> list[Dependency]:

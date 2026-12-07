@@ -1,0 +1,36 @@
+{% set mark = markers %}
+{% if mark %}<!-- readmeforge:start docker -->
+{% endif %}
+## {{ t.sections.docker }}
+
+{% if p.docker.compose_file %}
+{{ t.text.docker_compose.format(file=p.docker.compose_file) }}
+
+```bash
+{% for command in p.docker.compose_commands %}
+{{ command }}
+{% endfor %}
+```
+
+{% if p.docker.services %}
+{{ t.text.docker_services.format(services="`" ~ (p.docker.services | join("`, `")) ~ "`") }}
+
+{% endif %}
+{% endif %}
+{% if p.docker.image_commands %}
+{{ t.text.docker_image }}
+
+```bash
+{% for command in p.docker.image_commands %}
+{{ command }}
+{% endfor %}
+```
+
+{% endif %}
+{% if p.docker.ports %}
+{{ t.text.docker_ports.format(ports="`" ~ (p.docker.ports | join("`, `")) ~ "`") }}
+{% endif %}
+
+{% if mark %}<!-- readmeforge:end docker -->
+{% endif %}
+

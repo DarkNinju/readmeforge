@@ -145,3 +145,11 @@ def test_readme_is_always_listed_even_before_it_exists(tmp_path):
     assert "README.md" in before
     (tmp_path / "README.md").write_text("")
     assert build_tree(tmp_path) == before  # the tree does not change once README.md is written
+
+
+def test_real_env_files_are_never_listed(tmp_path):
+    for name in (".env", ".env.local", ".env.example"):
+        (tmp_path / name).write_text("")
+    tree = build_tree(tmp_path)
+    assert ".env.example" in tree
+    assert ".env\n" not in tree + "\n" and ".env.local" not in tree

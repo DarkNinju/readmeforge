@@ -328,3 +328,18 @@ def test_update_unrecognised_project(tmp_path):
 def test_generate_without_markers(project):
     readme = generate_readme(project, "--no-markers")
     assert "readmeforge" not in readme.read_text()
+
+
+def test_analyze_reports_docker_and_env():
+    result = runner.invoke(app, ["analyze", str(FIXTURES / "node_docker")])
+    assert result.exit_code == 0, result.output
+    assert "Dockerfile, docker-compose.yml" in result.output
+    assert "services: web, db" in result.output and ".env.example (" in result.output
+
+
+def test_analyze_json_contains_docker_and_env():
+    data = json.loads(
+        runner.invoke(app, ["analyze", str(FIXTURES / "node_docker"), "--json"]).stdout
+    )
+    assert data["docker"]["services"] == ["web", "db"]
+    assert data["env_file"] == ".env.example" and data["env_vars"][0]["name"] == "PORT"

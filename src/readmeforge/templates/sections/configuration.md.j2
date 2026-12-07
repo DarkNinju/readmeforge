@@ -1,0 +1,23 @@
+{% set mark = markers %}
+{% if mark %}<!-- readmeforge:start configuration -->
+{% endif %}
+## {{ t.sections.configuration }}
+
+{{ t.text.env_intro.format(file=p.env_file) }}
+
+```bash
+cp {{ p.env_file }} .env
+```
+
+| {{ t.text.env_col_variable }} | {{ t.text.env_col_description }} | {{ t.text.env_col_example }} |
+| --- | --- | --- |
+{% for var in p.env_vars[:40] %}
+| `{{ var.name }}` | {{ (var.description or "—") | cell }} | {% if var.example %}`{{ var.example | cell }}`{% else %}—{% endif %} |
+{% endfor %}
+{% if p.env_vars | length > 40 %}
+| {{ t.text.more.format(count=p.env_vars | length - 40) }} | | |
+{% endif %}
+
+{% if mark %}<!-- readmeforge:end configuration -->
+{% endif %}
+

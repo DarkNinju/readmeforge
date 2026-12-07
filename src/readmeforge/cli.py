@@ -291,6 +291,25 @@ def analyze_command(
         errors.print(f"[yellow]Warning:[/] {escape(warning)}", soft_wrap=True)
 
 
+def _docker_summary(info: ProjectInfo) -> str | None:
+    docker = info.docker
+    if docker is None:
+        return None
+    parts = [f for f in (docker.dockerfile, docker.compose_file) if f]
+    text = ", ".join(parts)
+    if docker.services:
+        text += f"; services: {', '.join(docker.services)}"
+    if docker.ports:
+        text += f"; ports: {', '.join(docker.ports)}"
+    return escape(text)
+
+
+def _env_summary(info: ProjectInfo) -> str | None:
+    if not info.env_file:
+        return None
+    return escape(f"{info.env_file} ({len(info.env_vars)} variables)")
+
+
 def _summary(info: ProjectInfo) -> Group:
     missing = "[dim]not detected[/]"
 
@@ -312,6 +331,8 @@ def _summary(info: ProjectInfo) -> Group:
         ("License", license_text),
         ("Repository", value(info.repository)),
         ("Manifest files", escape(", ".join(info.manifest_files))),
+        ("Docker", _docker_summary(info) or missing),
+        ("Env file", _env_summary(info) or missing),
     ]
     details = Table.grid(padding=(0, 2))
     details.add_column(style="bold cyan", no_wrap=True)

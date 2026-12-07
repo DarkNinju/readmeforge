@@ -7,6 +7,12 @@
 {% endif %}
 {% include "sections/installation.md.j2" %}
 {% include "sections/usage.md.j2" %}
+{% if p.env_vars %}
+{% include "sections/configuration.md.j2" %}
+{% endif %}
+{% if p.docker %}
+{% include "sections/docker.md.j2" %}
+{% endif %}
 {% if p.scripts %}
 {% include "sections/scripts.md.j2" %}
 {% endif %}

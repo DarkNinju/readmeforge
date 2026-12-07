@@ -3,6 +3,12 @@
 {% include "sections/features.md.j2" %}
 {% include "sections/installation.md.j2" %}
 {% include "sections/usage.md.j2" %}
+{% if p.env_vars %}
+{% include "sections/configuration.md.j2" %}
+{% endif %}
+{% if p.docker %}
+{% include "sections/docker.md.j2" %}
+{% endif %}
 {% include "sections/structure.md.j2" %}
 {% include "sections/contributing.md.j2" %}
 {% include "sections/license.md.j2" %}
