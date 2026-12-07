@@ -172,6 +172,13 @@ def update(
         typer.Option("--add-missing", help="Also insert generated sections your README lacks."),
     ] = False,
     yes: Annotated[bool, typer.Option("--yes", "-y", help="Apply without asking.")] = False,
+    check: Annotated[
+        bool,
+        typer.Option(
+            "--check",
+            help="Write nothing; exit with code 1 if the README is out of date (for CI).",
+        ),
+    ] = False,
     dry_run: Annotated[
         bool, typer.Option("--dry-run", help="Show what would change, write nothing.")
     ] = False,
@@ -253,6 +260,9 @@ def update(
         )
     )
     _show_diff(diff)
+    if check:
+        errors.print("[red]✘[/] The README is out of date. Run: readmeforge update")
+        raise typer.Exit(code=1)
     if dry_run:
         errors.print("[dim]Dry run: nothing written.[/]")
         return

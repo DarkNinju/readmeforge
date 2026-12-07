@@ -110,3 +110,59 @@ def test_dotnet_malformed_and_doctype(tmp_path):
 
 def test_dotnet_not_matching_plain_folder(tmp_path):
     assert not DotnetDetector().matches(tmp_path)
+
+
+# --- Dart / Flutter / Elixir ----------------------------------------------------------------
+
+
+def test_dart_cli(fixture_path):
+    from readmeforge.analyzer import analyze
+
+    info = analyze(fixture_path("dart_cli"))
+    assert (info.name, info.language, info.version) == ("dartool", "Dart", "1.2.0")
+    assert info.description == "A small command-line tool."
+    assert info.repository == "https://github.com/example/dartool"
+    assert info.language_version == "Dart ^3.3.0" and info.project_type == "cli"
+    assert [d.name for d in info.runtime_dependencies] == ["args", "path"]
+    assert [d.name for d in info.dev_dependencies] == ["test", "lints"]
+    assert info.runtime_dependencies[1].version == "^1.9.0"
+    assert [e.name for e in info.entry_points] == ["dartool"]
+    assert info.install_commands == ["dart pub get"] and info.test_commands == ["dart test"]
+
+
+def test_flutter_app(fixture_path):
+    from readmeforge.analyzer import analyze
+
+    info = analyze(fixture_path("flutter_app"))
+    assert info.project_type == "application" and info.version == "0.3.0+4"
+    assert info.install_commands == ["flutter pub get"] and info.usage_commands == ["flutter run"]
+    assert [d.name for d in info.dependencies] == ["http"]  # the SDK pseudo-packages are hidden
+    assert info.language_version == "Dart >=3.0.0 <4.0.0"
+
+
+def test_elixir_phoenix(fixture_path):
+    from readmeforge.analyzer import analyze
+
+    info = analyze(fixture_path("elixir_phoenix"))
+    assert (info.name, info.language, info.version) == ("blog", "Elixir", "0.4.1")
+    assert info.language_version == "Elixir ~> 1.15" and info.project_type == "web"
+    assert [d.name for d in info.runtime_dependencies] == ["phoenix", "ecto_sql"]
+    assert [d.name for d in info.dev_dependencies] == ["floki", "credo"]
+    assert info.usage_commands == ["mix phx.server"] and info.install_commands == ["mix deps.get"]
+
+
+def test_elixir_library(fixture_path):
+    from readmeforge.analyzer import analyze
+
+    info = analyze(fixture_path("elixir_lib"))
+    assert info.project_type == "library" and info.description == "Tiny helpers."
+    assert info.repository == "https://github.com/example/tiny"
+
+
+def test_broken_dart_and_elixir_manifests_only_warn(tmp_path):
+    from readmeforge.analyzer import analyze
+
+    (tmp_path / "pubspec.yaml").write_bytes(b"\xff\xfe\x00bad")
+    (tmp_path / "mix.exs").write_text("this is not elixir at all")
+    info = analyze(tmp_path)
+    assert info.warnings or info.name

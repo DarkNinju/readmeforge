@@ -5,7 +5,18 @@ from readmeforge.detectors import Detector, register, registered_detectors
 
 def test_all_builtin_detectors_registered():
     ecosystems = {d.ecosystem for d in registered_detectors()}
-    assert ecosystems == {"python", "node", "rust", "go", "java", "php", "ruby", "dotnet"}
+    assert ecosystems == {
+        "python",
+        "node",
+        "rust",
+        "go",
+        "java",
+        "php",
+        "ruby",
+        "dotnet",
+        "dart",
+        "elixir",
+    }
 
 
 def test_duplicate_ecosystem_is_refused():

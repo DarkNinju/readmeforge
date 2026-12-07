@@ -343,3 +343,16 @@ def test_analyze_json_contains_docker_and_env():
     )
     assert data["docker"]["services"] == ["web", "db"]
     assert data["env_file"] == ".env.example" and data["env_vars"][0]["name"] == "PORT"
+
+
+def test_update_check_reports_stale_readme_without_writing(project):
+    runner.invoke(app, ["generate", str(project)])
+    ok = runner.invoke(app, ["update", str(project), "--check"])
+    assert ok.exit_code == 0 and "up to date" in ok.output
+    (project / "package.json").write_text(
+        '{"name": "tmp-app", "version": "2.0.0", "description": "Tmp.", "license": "MIT"}'
+    )
+    before = (project / "README.md").read_text(encoding="utf-8")
+    stale = runner.invoke(app, ["update", str(project), "--check"])
+    assert stale.exit_code == 1 and "out of date" in stale.output
+    assert (project / "README.md").read_text(encoding="utf-8") == before

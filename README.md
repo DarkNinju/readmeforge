@@ -16,7 +16,7 @@ boring parts for you, in English or French. **No network, no account, no API key
 ## Features
 
 - **Detects the project**: Python, Node.js / TypeScript, Rust, Go, Java (Maven, Gradle), PHP
-  (Composer), Ruby (Bundler, gemspec) and .NET (C#, F#), including mixed projects
+  (Composer), Ruby (Bundler, gemspec), .NET (C#, F#), Dart / Flutter and Elixir, including mixed projects
   (the language with the most source files wins).
 - **Extracts the facts**: name, description, version, author, license, repository,
   dependencies, scripts and entry points.
@@ -100,6 +100,7 @@ the Features and Contributing sections, any section you add, your own intro...
 readmeforge update            # shows the diff, then asks before writing
 readmeforge update --dry-run  # shows the diff only
 readmeforge update -y         # no question (scripts, CI)
+readmeforge update --check    # writes nothing, exit code 1 if out of date (CI)
 ```
 
 | Option | Description |
@@ -108,6 +109,7 @@ readmeforge update -y         # no question (scripts, CI)
 | `--add-missing` | Also insert generated sections your README does not have, after the section that precedes them. |
 | `-y, --yes` | Apply without asking. |
 | `--dry-run` | Show what would change, write nothing. |
+| `--check` | Write nothing and exit with code 1 if the README is out of date. Handy in CI. |
 | `--lang`, `--template` | Default to what the README was generated with (stored in its first marker). |
 
 Good to know:
