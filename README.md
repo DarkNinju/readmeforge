@@ -1,3 +1,112 @@
 # readmeforge
 
-Work in progress.
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+[![CI](https://github.com/DarkNinju/readmeforge/actions/workflows/ci.yml/badge.svg)](https://github.com/DarkNinju/readmeforge/actions/workflows/ci.yml)
+
+Point `readmeforge` at a project folder and get a clean, complete `README.md`.
+It reads what your project already says about itself (`pyproject.toml`, `package.json`,
+`Cargo.toml`, `go.mod`, `pom.xml`, your `LICENSE`, your Git remote...) and writes the
+boring parts for you, in English or French. **No network, no account, no API key.**
+
+<!-- TODO: add a demo GIF here (e.g. recorded with VHS or asciinema), then uncomment:
+![readmeforge demo](docs/demo.gif)
+-->
+
+## Features
+
+- **Detects the project**: Python, Node.js / TypeScript, Rust, Go and Java (Maven, Gradle),
+  including mixed projects (the language with the most source files wins).
+- **Extracts the facts**: name, description, version, author, license, repository,
+  dependencies, scripts and entry points.
+- **Reads your LICENSE file** and recognises MIT, Apache-2.0, GPL, LGPL, AGPL, BSD, ISC, MPL, Unlicense.
+- **Draws the project tree**, skipping `node_modules`, `.git`, `venv`, `dist`... and honouring your `.gitignore`.
+- **Three templates** (`minimal`, `standard`, `detailed`) in **English and French**.
+- **Safe by default**: asks before overwriting a README, has a `--dry-run` mode, and never
+  prints credentials found in a Git remote URL.
+- **Extensible**: one small class per ecosystem, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Installation
+
+Requires Python 3.10 or newer.
+
+```bash
+git clone https://github.com/DarkNinju/readmeforge.git
+cd readmeforge
+pipx install .        # or: pip install .
+```
+
+## Usage
+
+```bash
+# See what readmeforge detects, without writing anything
+readmeforge analyze path/to/project
+
+# Preview the README in the terminal
+readmeforge generate path/to/project --dry-run
+
+# Write path/to/project/README.md (asks before overwriting an existing one)
+readmeforge generate path/to/project
+
+# French README, detailed template, custom output file, no confirmation
+readmeforge generate . --lang fr --template detailed -o docs/LISEZMOI.md --force
+```
+
+### `generate [PATH]`
+
+| Option | Description |
+| --- | --- |
+| `-o, --output FILE` | File to write. Default: `<PATH>/README.md`. |
+| `--force` | Overwrite without asking. |
+| `--dry-run` | Print the result instead of writing a file. |
+| `--lang en\|fr` | Language of the README. Default: `en`. |
+| `--template minimal\|standard\|detailed` | How much the README contains. Default: `standard`. |
+
+### `analyze [PATH]`
+
+Shows what was detected. Add `--json` to get the result as JSON for your own scripts.
+
+### What each template contains
+
+| Section | minimal | standard | detailed |
+| --- | :---: | :---: | :---: |
+| Title, badges, description | ✔ | ✔ | ✔ |
+| Table of contents | | | ✔ |
+| Features | | ✔ | ✔ |
+| Requirements | | | ✔ |
+| Installation | ✔ | ✔ | ✔ |
+| Usage | | ✔ | ✔ |
+| Scripts, tests, dependencies | | | ✔ |
+| Project structure | | ✔ | ✔ |
+| Contributing | | ✔ | ✔ |
+| License | ✔ | ✔ | ✔ |
+
+Whatever cannot be detected (features, usage examples...) is left as an
+`<!-- TODO: ... -->` comment for you to fill in.
+
+> The badges are plain `img.shields.io` links: readmeforge itself never goes online,
+> your browser fetches them when it displays the README.
+
+## Project structure
+
+```text
+readmeforge/
+├── src/readmeforge/
+│   ├── cli.py            # Typer commands: generate, analyze
+│   ├── analyzer.py       # runs the detectors, merges results into ProjectInfo
+│   ├── renderer.py       # Jinja2 -> Markdown
+│   ├── models.py         # ProjectInfo and friends (dataclasses)
+│   ├── detectors/        # one module per ecosystem
+│   └── templates/        # Jinja2 templates + English/French strings
+└── tests/                # pytest, with fake projects in tests/fixtures/
+```
+
+## Contributing
+
+Contributions are welcome, especially new ecosystem detectors. Adding one is a single
+small file plus a fixture: [CONTRIBUTING.md](CONTRIBUTING.md) walks you through it.
+Ideas for the next versions live in [ROADMAP.md](ROADMAP.md).
+
+## License
+
+Distributed under the MIT license. See the [LICENSE](LICENSE) file.
