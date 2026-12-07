@@ -33,12 +33,12 @@ CI runs the same checks on Python 3.10 to 3.13.
 
 ## Adding a detector for a new ecosystem
 
-Say we want to support PHP projects with a `composer.json`.
+Say we want to support Deno projects, described by a `deno.json` file.
 
-**1. Create `src/readmeforge/detectors/php.py`:**
+**1. Create `src/readmeforge/detectors/deno.py`:**
 
 ```python
-"""PHP projects: composer.json."""
+"""Deno projects: deno.json."""
 
 from __future__ import annotations
 
@@ -47,35 +47,32 @@ from pathlib import Path
 from readmeforge.detectors.base import Detector, register
 from readmeforge.errors import ParseError
 from readmeforge.fileutils import load_json
-from readmeforge.models import Dependency, DetectionResult
+from readmeforge.models import DetectionResult, Script
 
 
 @register
-class PhpDetector(Detector):
-    ecosystem = "php"  # unique machine name
-    language = "PHP"  # shown in the README
-    markers = ("composer.json",)  # files whose presence means "this is a PHP project"
-    extensions = (".php",)  # used to pick the main language of mixed projects
+class DenoDetector(Detector):
+    ecosystem = "deno"  # unique machine name
+    language = "TypeScript"  # shown in the README
+    markers = ("deno.json",)  # files whose presence means "this is a Deno project"
+    extensions = (".ts", ".tsx")  # used to pick the main language of mixed projects
 
     def detect(self, root: Path) -> DetectionResult:
         result = self.new_result()
-        result.manifest_files.append("composer.json")
+        result.manifest_files.append("deno.json")
         try:
-            data = load_json(root / "composer.json")
+            data = load_json(root / "deno.json")
         except ParseError as exc:
             result.warnings.append(str(exc))  # never raise on a broken file
             return result
 
         result.name = data.get("name")
-        result.description = data.get("description")
-        result.license = data.get("license") if isinstance(data.get("license"), str) else None
-        result.dependencies = [
-            Dependency(name, version, dev=False)
-            for name, version in data.get("require", {}).items()
-            if name != "php"
-        ]
-        result.install_commands = ["composer install"]
-        result.test_commands = ["composer test"] if "test" in data.get("scripts", {}) else []
+        result.version = data.get("version")
+        tasks = data.get("tasks") if isinstance(data.get("tasks"), dict) else {}
+        result.scripts = [Script(name, str(command)) for name, command in tasks.items()]
+        result.install_commands = ["deno install"]
+        result.usage_commands = [f"deno task {name}" for name in ("start", "dev") if name in tasks]
+        result.test_commands = ["deno test"]
         return result
 ```
 
@@ -85,7 +82,8 @@ Rules of thumb:
 - **Never raise on malformed input.** Catch `ParseError` and add a warning instead.
 - **Never execute project code** (no `setup.py` execution, no shelling out). Detection reads files only.
 - **Stay offline.**
-- `language_version` is a display string, e.g. `"PHP >=8.1"`.
+- If your ecosystem has no single marker file (like `*.csproj`), override `matches()`; see `detectors/dotnet.py`.
+- `language_version` is a display string, e.g. `"Deno >=1.40"`.
 - `project_type` is one of `cli`, `library`, `web`, `application`.
 - Commands (`install_commands`, `usage_commands`, `test_commands`) are plain shell lines, shown as-is in the README.
 
@@ -93,25 +91,25 @@ Rules of thumb:
 `src/readmeforge/detectors/__init__.py`:
 
 ```python
-from readmeforge.detectors import go, java, node, php, python, rust  # noqa: F401
+from readmeforge.detectors import deno, dotnet, go, java, node, php, python, ruby, rust  # noqa: F401
 ```
 
-**3. Add a fixture**: a tiny fake project in `tests/fixtures/php_basic/` (a `composer.json`
+**3. Add a fixture**: a tiny fake project in `tests/fixtures/deno_basic/` (a `deno.json`
 and one source file is enough).
 
-**4. Add tests** in `tests/test_detectors_php.py`, using the `fixture_path` fixture:
+**4. Add tests** in `tests/test_detectors_deno.py`, using the `fixture_path` fixture:
 
 ```python
-from readmeforge.detectors.php import PhpDetector
+from readmeforge.detectors.deno import DenoDetector
 
 
-def test_composer_project(fixture_path):
-    detector = PhpDetector()
-    root = fixture_path("php_basic")
+def test_deno_project(fixture_path):
+    detector = DenoDetector()
+    root = fixture_path("deno_basic")
     assert detector.matches(root)
     result = detector.detect(root)
-    assert result.name == "acme/demo"
-    assert result.install_commands == ["composer install"]
+    assert result.name == "demo"
+    assert result.usage_commands == ["deno task start"]
 ```
 
 Also cover a malformed manifest (it must produce a warning, not an exception), and add the new

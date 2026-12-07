@@ -15,13 +15,16 @@ boring parts for you, in English or French. **No network, no account, no API key
 
 ## Features
 
-- **Detects the project**: Python, Node.js / TypeScript, Rust, Go and Java (Maven, Gradle),
-  including mixed projects (the language with the most source files wins).
+- **Detects the project**: Python, Node.js / TypeScript, Rust, Go, Java (Maven, Gradle), PHP
+  (Composer), Ruby (Bundler, gemspec) and .NET (C#, F#), including mixed projects
+  (the language with the most source files wins).
 - **Extracts the facts**: name, description, version, author, license, repository,
   dependencies, scripts and entry points.
 - **Reads your LICENSE file** and recognises MIT, Apache-2.0, GPL, LGPL, AGPL, BSD, ISC, MPL, Unlicense.
-- **Draws the project tree**, skipping `node_modules`, `.git`, `venv`, `dist`... and honouring your `.gitignore`.
-- **Three templates** (`minimal`, `standard`, `detailed`) in **English and French**.
+- **Draws the project tree**, skipping `node_modules`, `.git`, `venv`, `dist`... and honouring your
+  `.gitignore` files (root and sub-folders).
+- **Three templates** (`minimal`, `standard`, `detailed`) in **English and French**, or bring
+  [your own template](#your-own-template).
 - **Safe by default**: asks before overwriting a README, has a `--dry-run` mode, and never
   prints credentials found in a Git remote URL.
 - **Extensible**: one small class per ecosystem, see [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -60,7 +63,7 @@ readmeforge generate . --lang fr --template detailed -o docs/LISEZMOI.md --force
 | `--force` | Overwrite without asking. |
 | `--dry-run` | Print the result instead of writing a file. |
 | `--lang en\|fr` | Language of the README. Default: `en`. |
-| `--template minimal\|standard\|detailed` | How much the README contains. Default: `standard`. |
+| `--template NAME_OR_FILE` | `minimal`, `standard` (default), `detailed`, or the path of your own template. |
 
 ### `analyze [PATH]`
 
@@ -83,6 +86,29 @@ Shows what was detected. Add `--json` to get the result as JSON for your own scr
 
 Whatever cannot be detected (features, usage examples...) is left as an
 `<!-- TODO: ... -->` comment for you to fill in.
+
+### Your own template
+
+`--template` also accepts the path of a Jinja2 file. Your template can reuse the built-in
+sections and gets the project as `p` (name, description, version, license, dependencies,
+`install_commands`, `usage_commands`, `tree`...), the translated texts as `t`, and `badges`.
+Run `readmeforge analyze --json` to see every field of `p`.
+
+```jinja
+{# my-template.md.j2 #}
+# {{ p.name }} {{ p.version or "" }}
+
+{{ p.description }}
+
+{% include "sections/installation.md.j2" %}
+{% include "sections/license.md.j2" %}
+```
+
+```bash
+readmeforge generate . --template my-template.md.j2
+```
+
+Templates run in a sandbox, so one downloaded from the internet cannot run code on your machine.
 
 > The badges are plain `img.shields.io` links: readmeforge itself never goes online,
 > your browser fetches them when it displays the README.
