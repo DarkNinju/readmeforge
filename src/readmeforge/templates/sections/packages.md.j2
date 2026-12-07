@@ -1,0 +1,14 @@
+{% set mark = markers %}
+{% if mark %}<!-- readmeforge:start packages -->
+{% endif %}
+## {{ t.sections.packages }}
+
+| {{ t.text.col_name }} | {{ t.text.col_path }} | {{ t.text.col_description }} |
+| --- | --- | --- |
+{% for package in p.packages %}
+| `{{ package.name | cell }}` | [`{{ package.path | cell }}`]({{ package.path }}) | {{ (package.description or "") | cell }} |
+{% endfor %}
+
+{% if mark %}<!-- readmeforge:end packages -->
+{% endif %}
+

@@ -2,6 +2,9 @@
 {% include "sections/description.md.j2" %}
 {% include "sections/toc.md.j2" %}
 {% include "sections/features.md.j2" %}
+{% if p.packages %}
+{% include "sections/packages.md.j2" %}
+{% endif %}
 {% if p.language_version or p.install_commands %}
 {% include "sections/requirements.md.j2" %}
 {% endif %}

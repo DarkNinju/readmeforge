@@ -416,6 +416,7 @@ def _summary(info: ProjectInfo) -> Group:
         ("Docker", _docker_summary(info) or missing),
         ("Env file", _env_summary(info) or missing),
         ("CI", _ci_summary(info) or missing),
+        ("Packages", f"{len(info.packages)} in this monorepo" if info.packages else missing),
     ]
     details = Table.grid(padding=(0, 2))
     details.add_column(style="bold cyan", no_wrap=True)

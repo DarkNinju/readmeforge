@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from readmeforge.extras import CiSystem, DockerInfo, EnvVar
+    from readmeforge.workspaces import Package
 
 
 @dataclass(frozen=True)
@@ -90,6 +91,7 @@ class ProjectInfo:
     docker: DockerInfo | None = None
     env_file: str | None = None
     env_vars: list[EnvVar] = field(default_factory=list)
+    packages: list[Package] = field(default_factory=list)
     ci: list[CiSystem] = field(default_factory=list)
     ai_description: str | None = None  # written by `--ai`, never overrides a manifest text
     ai_features: list[str] = field(default_factory=list)

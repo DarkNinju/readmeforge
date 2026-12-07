@@ -17,11 +17,17 @@ _FORGES = ("github.com", "gitlab.com", "bitbucket.org")
 class GoDetector(Detector):
     ecosystem = "go"
     language = "Go"
-    markers = ("go.mod",)
+    markers = ("go.mod", "go.work")
     extensions = (".go",)
 
     def detect(self, root: Path) -> DetectionResult:
         result = self.new_result()
+        if not (root / "go.mod").is_file():  # a workspace root can hold only go.work
+            result.manifest_files.append("go.work")
+            result.project_type = "library"
+            result.install_commands = ["go work sync"]
+            result.test_commands = ["go test ./..."]
+            return result
         result.manifest_files.append("go.mod")
         try:
             text = read_text(root / "go.mod")

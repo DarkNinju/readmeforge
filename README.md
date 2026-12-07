@@ -19,6 +19,8 @@ boring parts for you, in English, French, Spanish or German. **No network, no ac
   (Composer), Ruby (Bundler, gemspec), .NET (C#, F#), Dart / Flutter, Elixir, Swift
   and C / C++ (CMake), including mixed projects
   (the language with the most source files wins).
+- **Monorepos**: reads npm / pnpm / yarn workspaces, Cargo workspaces, `go.work` and uv
+  workspaces, and adds a Packages table (name, path, description).
 - **Extracts the facts**: name, description, version, author, license, repository,
   dependencies, scripts and entry points.
 - **Docker and environment variables**: reads your `Dockerfile`, Compose file and `.env.example`

@@ -146,6 +146,8 @@ def render(
         (strings["text"]["dev_deps"], info.dev_dependencies),
     ]
     toc = ["features"]
+    if info.packages:
+        toc.append("packages")
     if info.language_version or info.install_commands:
         toc.append("requirements")
     toc += ["installation", "usage"]

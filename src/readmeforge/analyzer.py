@@ -15,6 +15,7 @@ from readmeforge.gitignore import GitIgnore
 from readmeforge.license_utils import detect_license, normalize_license_name
 from readmeforge.models import DetectionResult, ProjectInfo
 from readmeforge.tree import build_tree, walk_files
+from readmeforge.workspaces import detect_packages
 
 _NOTEWORTHY_FILES = ("CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "CHANGELOG.md", "SECURITY.md")
 _T = TypeVar("_T")
@@ -52,6 +53,7 @@ def analyze(path: Path | str) -> ProjectInfo:
     info.env_file, info.env_vars = detect_env(root)
     info.docker = detect_docker(root, info.name, info.env_file)
     info.ci = detect_ci(root)
+    info.packages = detect_packages(root, gitignore)
     info.existing_files = [f for f in _NOTEWORTHY_FILES if (root / f).is_file()]
     info.tree = build_tree(root, gitignore)
     return info

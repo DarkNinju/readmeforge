@@ -1,6 +1,9 @@
 {% include "sections/header.md.j2" %}
 {% include "sections/description.md.j2" %}
 {% include "sections/features.md.j2" %}
+{% if p.packages %}
+{% include "sections/packages.md.j2" %}
+{% endif %}
 {% include "sections/installation.md.j2" %}
 {% include "sections/usage.md.j2" %}
 {% if p.env_vars %}

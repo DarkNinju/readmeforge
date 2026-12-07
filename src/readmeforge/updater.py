@@ -45,6 +45,8 @@ _ALIASES = {
     "env": "configuration",
     "docker compose": "docker",
     "containers": "docker",
+    "workspaces": "packages",
+    "monorepo": "packages",
 }
 
 
