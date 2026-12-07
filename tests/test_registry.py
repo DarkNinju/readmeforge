@@ -16,6 +16,8 @@ def test_all_builtin_detectors_registered():
         "dotnet",
         "dart",
         "elixir",
+        "swift",
+        "cpp",
     }
 
 
