@@ -33,6 +33,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]
+ai = ["anthropic>=1.0"]
 
 [project.urls]
 Homepage = "https://github.com/DarkNinju/readmeforge"

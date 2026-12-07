@@ -1,8 +1,13 @@
-{% set mark = markers and p.description %}
-{% if mark %}<!-- readmeforge:start description -->
+{% set ai_text = p.ai_description if not p.description else None %}
+{% set mark = markers and (p.description or ai_text) %}
+{% if mark %}<!-- readmeforge:start description{{ ' ai=1' if ai_text else '' }} -->
 {% endif %}
 {% if p.description %}
 {{ p.description }}
+
+{% elif ai_text %}
+<!-- AI-written: please review -->
+{{ ai_text }}
 
 {% else %}
 <!-- {{ t.text.todo_description }} -->
@@ -11,4 +16,3 @@
 
 {% if mark %}<!-- readmeforge:end description -->
 {% endif %}
-

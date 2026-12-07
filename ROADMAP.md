@@ -3,18 +3,15 @@
 Ideas for the next versions. Nothing here is implemented yet.
 
 > Done since the first version: more ecosystems (PHP, Ruby, .NET), nested `.gitignore`
-> files, custom templates, the `update` command, and Docker / `.env.example` detection.
+> files, custom templates, the `update` command, Docker / `.env.example` detection, and the opt-in `--ai` option.
 
 ## V2
 
-- **`--ai` option**: improve the project description (and fill the TODO sections) with an LLM.
-  The API key is provided by the user; it is opt-in, so the default mode stays 100 % offline.
 - **CI detection** (`.github/workflows`, GitLab CI...) -> status badges.
 
 ## Ideas
 
 - More ecosystems: Kotlin, Swift, C/C++ (CMake), Dart, Elixir.
 - Monorepo support (one section per workspace package).
-- Nested `.gitignore` files in the project tree.
+- `--ai` for other providers or local models.
 - More languages for the generated README (Spanish, German...).
-- Custom user templates (`--template path/to/file.md.j2`).

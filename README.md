@@ -30,6 +30,8 @@ boring parts for you, in English or French. **No network, no account, no API key
   [your own template](#your-own-template).
 - **Keeps your README up to date** with `readmeforge update`, which refreshes the generated
   parts and never touches what you wrote yourself.
+- **Optional AI help** (`--ai`): Claude writes a short description and the feature list when
+  your project has none. Off by default; see [AI help](#ai-help---ai).
 - **Safe by default**: asks before overwriting a README, has a `--dry-run` mode, and never
   prints credentials found in a Git remote URL.
 - **Extensible**: one small class per ecosystem, see [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -70,6 +72,9 @@ readmeforge generate . --lang fr --template detailed -o docs/LISEZMOI.md --force
 | `--lang en\|fr` | Language of the README. Default: `en`. |
 | `--no-markers` | Do not add the invisible comments that `update` relies on. |
 | `--template NAME_OR_FILE` | `minimal`, `standard` (default), `detailed`, or the path of your own template. |
+| `--ai` | Let Claude write the description and the features. See [AI help](#ai-help---ai). |
+| `--ai-model MODEL` | Claude model for `--ai` (or set `READMEFORGE_AI_MODEL`). Default: `claude-opus-5-5`. |
+| `--show-prompt` | Print exactly what `--ai` would send, then stop. Sends nothing. |
 
 ### `update [PATH]`
 
@@ -110,6 +115,39 @@ Good to know:
   already have, under any recognised title (`Installation`, `## 📦 Install`, `Licence`...), is
   kept as is; `--add-missing` appends the ones you lack, with markers, so they stay in sync later.
 - Windows line endings are preserved, and the file is written atomically.
+
+### AI help (`--ai`)
+
+By default readmeforge never leaves your machine. `--ai` is the only exception, and only when
+you type it (`generate` and `update` both accept it):
+
+```bash
+pip install "readmeforge[ai]"   # installs the official Anthropic SDK
+ant auth login                  # or: export ANTHROPIC_API_KEY=...
+readmeforge generate . --ai
+```
+
+What it does: it asks Claude for a one-or-two sentence description (only if your manifest has
+none) and a short feature list, then writes them with a `<!-- AI-written: please review -->`
+comment. Read them before you publish.
+
+**What is sent**: the project name, language, manifest description and keywords, command and
+script names, dependency names, environment variable *names*, and the file tree. Credentials
+that look like credentials are masked first. **Never sent**: the content of your files, the
+value of any environment variable, your real `.env`. Run `readmeforge generate . --show-prompt`
+to see the exact request without sending anything.
+
+Good to know:
+
+- Your own text always wins: a description from your manifest is never replaced, and a
+  `## Features` section you wrote is never touched.
+- If the call fails (no network, no credentials, a refusal), you get a warning and the normal
+  offline README, never a half-written file.
+- The AI sections are marked, so a plain `readmeforge update` keeps them as they are and
+  `readmeforge update --ai` rewrites them. Delete the two marker comments to make a section
+  yours for good.
+- The answer is checked before use (valid JSON, size limits, no HTML comments that could break
+  the markers). The `minimal` template only uses the description.
 
 ### `analyze [PATH]`
 

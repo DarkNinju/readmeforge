@@ -1,3 +1,17 @@
+{% if p.ai_features %}
+{% if markers %}<!-- readmeforge:start features ai=1 -->
+{% endif %}
+## {{ t.sections.features }}
+
+<!-- AI-written: please review -->
+{% for feature in p.ai_features %}
+- {{ feature }}
+{% endfor %}
+
+{% if markers %}<!-- readmeforge:end features -->
+{% endif %}
+{% else %}
+
 ## {{ t.sections.features }}
 
 <!-- {{ t.text.todo_features }} -->
@@ -7,3 +21,4 @@
 - …
 {% endfor %}
 
+{% endif %}

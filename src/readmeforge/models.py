@@ -90,6 +90,8 @@ class ProjectInfo:
     docker: DockerInfo | None = None
     env_file: str | None = None
     env_vars: list[EnvVar] = field(default_factory=list)
+    ai_description: str | None = None  # written by `--ai`, never overrides a manifest text
+    ai_features: list[str] = field(default_factory=list)
 
     @property
     def runtime_dependencies(self) -> list[Dependency]:

@@ -22,6 +22,9 @@ pytest
 
 CI runs the same checks on Python 3.10 to 3.13.
 
+The tests never touch the network. The `--ai` code (`src/readmeforge/ai.py`) is tested with a
+stand-in for the model and a fake `anthropic` module, so the SDK is not needed to run them.
+
 ## How it works
 
 1. `analyzer.analyze(path)` asks every registered **detector** whether it recognises the folder

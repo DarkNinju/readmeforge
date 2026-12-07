@@ -17,6 +17,7 @@ from rich.syntax import Syntax
 from rich.table import Table
 
 from readmeforge import __version__
+from readmeforge.ai import AiError, build_request, enhance
 from readmeforge.analyzer import analyze
 from readmeforge.errors import ReadmeforgeError
 from readmeforge.models import ProjectInfo
@@ -90,10 +91,30 @@ def generate(
             help="Do not add the invisible comments that let `update` refresh sections later.",
         ),
     ] = False,
+    ai: Annotated[
+        bool,
+        typer.Option(
+            "--ai",
+            help="Let Claude write the description and the features (sends metadata, see README).",
+        ),
+    ] = False,
+    ai_model: Annotated[
+        str | None,
+        typer.Option("--ai-model", help="Claude model for --ai.", show_default="claude-opus-5-5"),
+    ] = None,
+    show_prompt: Annotated[
+        bool,
+        typer.Option(
+            "--show-prompt",
+            help="Print exactly what --ai would send, then stop. Sends nothing.",
+        ),
+    ] = False,
 ) -> None:
     """Generate a README.md for the project in PATH."""
     try:
         info = analyze(path)
+        if not _run_ai(info, lang.value, ai, ai_model, show_prompt):
+            return
         markdown = render(info, template, lang.value, markers=not no_markers)
     except (ReadmeforgeError, ValueError) as exc:
         raise _fail(str(exc)) from exc
@@ -162,6 +183,24 @@ def update(
         str | None,
         typer.Option("--template", help="Template to use.", show_default="from the README"),
     ] = None,
+    ai: Annotated[
+        bool,
+        typer.Option(
+            "--ai",
+            help="Let Claude write the description and the features (sends metadata, see README).",
+        ),
+    ] = False,
+    ai_model: Annotated[
+        str | None,
+        typer.Option("--ai-model", help="Claude model for --ai.", show_default="claude-opus-5-5"),
+    ] = None,
+    show_prompt: Annotated[
+        bool,
+        typer.Option(
+            "--show-prompt",
+            help="Print exactly what --ai would send, then stop. Sends nothing.",
+        ),
+    ] = False,
 ) -> None:
     """Refresh the generated parts of an existing README and keep everything you wrote.
 
@@ -183,6 +222,8 @@ def update(
         raise _fail("This README came from a custom template: pass it again with --template PATH.")
     chosen_lang = lang.value if lang else meta.get("lang") or detect_language(existing)
     try:
+        if not _run_ai(info, chosen_lang, ai, ai_model, show_prompt):
+            return
         generated = render(info, chosen_template, chosen_lang)
     except ValueError as exc:
         raise _fail(str(exc)) from exc
@@ -226,6 +267,29 @@ def update(
             raise typer.Exit(code=1)
     _write_atomic(target, result.text, crlf)
     console.print(f"[green]✔[/] Updated [bold]{escape(str(target))}[/]", soft_wrap=True)
+
+
+def _run_ai(info: ProjectInfo, lang: str, ai: bool, model: str | None, show_prompt: bool) -> bool:
+    """Fill `info` with Claude's text. Returns False when the command should stop here.
+
+    A failure never blocks the command: the README is simply built without the AI text.
+    """
+    if show_prompt:
+        sys.stdout.write(build_request(info, lang, model).preview())
+        return False
+    if not ai:
+        return True
+    errors.print(
+        "[dim]AI: sending project metadata (names, scripts, file list - no file contents) "
+        "to the Claude API. Use --show-prompt to see it.[/]",
+        soft_wrap=True,
+    )
+    try:
+        with errors.status("Asking Claude..."):
+            enhance(info, lang, model)
+    except AiError as exc:
+        errors.print(f"[yellow]AI skipped:[/] {escape(str(exc))}", soft_wrap=True)
+    return True
 
 
 def _read_text(path: Path) -> tuple[str, bool]:
