@@ -3,11 +3,7 @@
 Ideas for the next versions. Nothing here is implemented yet.
 
 > Done since the first version: more ecosystems (PHP, Ruby, .NET), nested `.gitignore`
-> files, custom templates, the `update` command, Docker / `.env.example` detection, and the opt-in `--ai` option.
-
-## V2
-
-- **CI detection** (`.github/workflows`, GitLab CI...) -> status badges.
+> files, custom templates, the `update` command, Docker / `.env.example` detection, the opt-in `--ai` option, and CI status badges.
 
 ## Ideas
 

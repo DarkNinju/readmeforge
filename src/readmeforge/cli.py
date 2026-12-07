@@ -368,6 +368,12 @@ def _docker_summary(info: ProjectInfo) -> str | None:
     return escape(text)
 
 
+def _ci_summary(info: ProjectInfo) -> str | None:
+    if not info.ci:
+        return None
+    return escape(", ".join(system.provider for system in info.ci))
+
+
 def _env_summary(info: ProjectInfo) -> str | None:
     if not info.env_file:
         return None
@@ -397,6 +403,7 @@ def _summary(info: ProjectInfo) -> Group:
         ("Manifest files", escape(", ".join(info.manifest_files))),
         ("Docker", _docker_summary(info) or missing),
         ("Env file", _env_summary(info) or missing),
+        ("CI", _ci_summary(info) or missing),
     ]
     details = Table.grid(padding=(0, 2))
     details.add_column(style="bold cyan", no_wrap=True)

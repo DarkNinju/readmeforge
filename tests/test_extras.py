@@ -168,3 +168,66 @@ def test_add_missing_brings_in_docker_and_configuration(fixture_path):
         result.text.index(h) for h in ("## Usage", "## Configuration", "## Docker", "## License")
     ]
     assert order == sorted(order)
+
+
+# --- CI detection ---------------------------------------------------------------------------
+
+
+def test_detect_ci_reads_workflow_titles(tmp_path):
+    from readmeforge.extras import detect_ci
+
+    flows = tmp_path / ".github" / "workflows"
+    flows.mkdir(parents=True)
+    (flows / "ci.yml").write_text('name: "Build & test" # comment\non: push\n')
+    (flows / "release.yaml").write_text("on: push\n")
+    (flows / "notes.txt").write_text("ignored")
+    (tmp_path / ".gitlab-ci.yml").write_text("stages: []\n")
+    (tmp_path / "Jenkinsfile").write_text("")
+    systems = {s.provider: s for s in detect_ci(tmp_path)}
+    assert set(systems) == {"GitHub Actions", "GitLab CI", "Jenkins"}
+    assert systems["GitHub Actions"].workflows == [
+        ("ci.yml", "Build & test"),
+        ("release.yaml", "release"),
+    ]
+
+
+def test_detect_ci_nothing(tmp_path):
+    from readmeforge.extras import detect_ci
+
+    assert detect_ci(tmp_path) == []
+
+
+def _ci_info(repository, provider="GitHub Actions"):
+    from pathlib import Path
+
+    from readmeforge.extras import CiSystem
+    from readmeforge.models import ProjectInfo
+
+    system = CiSystem(provider, ["x"], [("ci.yml", "CI")])
+    return ProjectInfo(
+        path=Path("/tmp/x"), name="x", language="Python", repository=repository, ci=[system]
+    )
+
+
+def test_github_badge():
+    from readmeforge.renderer import make_badges
+
+    badges = make_badges(_ci_info("https://github.com/o/r"))
+    assert badges[0].startswith(
+        "[![CI](https://github.com/o/r/actions/workflows/ci.yml/badge.svg)]"
+    )
+
+
+def test_gitlab_badge():
+    from readmeforge.renderer import make_badges
+
+    badges = make_badges(_ci_info("https://gitlab.com/o/r.git", "GitLab CI"))
+    assert "gitlab.com/o/r/badges/HEAD/pipeline.svg" in badges[0]
+
+
+def test_no_ci_badge_without_matching_repository():
+    from readmeforge.renderer import _ci_badges
+
+    assert _ci_badges(_ci_info(None)) == []
+    assert _ci_badges(_ci_info("https://example.com/o/r")) == []
+    assert _ci_badges(_ci_info("https://github.com/o/r", "GitLab CI")) == []

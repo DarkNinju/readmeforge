@@ -23,6 +23,9 @@ boring parts for you, in English or French. **No network, no account, no API key
 - **Docker and environment variables**: reads your `Dockerfile`, Compose file and `.env.example`
   and writes the Docker and Configuration sections (variable table with the comments you
   already wrote). The real `.env` is never read, and secret-looking values are never copied.
+- **CI status badges**: finds GitHub Actions workflows and `.gitlab-ci.yml` (also notices
+  CircleCI, Travis, Azure Pipelines and Jenkins) and adds the badge when the repository is on
+  GitHub or GitLab.
 - **Reads your LICENSE file** and recognises MIT, Apache-2.0, GPL, LGPL, AGPL, BSD, ISC, MPL, Unlicense.
 - **Draws the project tree**, skipping `node_modules`, `.git`, `venv`, `dist`... and honouring your
   `.gitignore` files (root and sub-folders).

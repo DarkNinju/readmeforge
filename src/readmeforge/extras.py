@@ -1,4 +1,4 @@
-"""Facts that are not tied to a language: Docker files and environment variables.
+"""Facts that are not tied to a language: Docker files, environment variables, CI systems.
 
 Safety rule: only *example* env files (`.env.example`...) are ever read, never a real `.env`,
 and values that look like real secrets are not copied into the result.
@@ -226,3 +226,57 @@ def parse_env_example(text: str) -> list[EnvVar]:
         variables.append(EnvVar(name, description, value if keep else None))
         comment = []
     return variables
+
+
+@dataclass(frozen=True)
+class CiSystem:
+    """A continuous-integration setup found in the project."""
+
+    provider: str  # "GitHub Actions", "GitLab CI", ...
+    files: list[str] = field(default_factory=list)
+    workflows: list[tuple[str, str]] = field(default_factory=list)  # (file name, display name)
+
+
+_CI_FILES = (
+    ("GitLab CI", ".gitlab-ci.yml"),
+    ("CircleCI", ".circleci/config.yml"),
+    ("Travis CI", ".travis.yml"),
+    ("Azure Pipelines", "azure-pipelines.yml"),
+    ("Jenkins", "Jenkinsfile"),
+)
+_MAX_WORKFLOWS = 3
+_WORKFLOW_NAME = re.compile(r"^name:[ \t]*(.+?)[ \t]*$", re.MULTILINE)
+
+
+def _workflow_title(text: str, fallback: str) -> str:
+    match = _WORKFLOW_NAME.search(text)
+    title = match.group(1).split(" #")[0].strip().strip("\"'") if match else ""
+    title = re.sub(r"[\[\]\r\n]", "", title)
+    return title[:40] or fallback
+
+
+def detect_ci(root: Path) -> list[CiSystem]:
+    """Find CI configuration files. Only file names and workflow titles are read."""
+    found: list[CiSystem] = []
+    folder = root / ".github" / "workflows"
+    try:
+        names = sorted(
+            f.name for f in folder.iterdir() if f.suffix in (".yml", ".yaml") and f.is_file()
+        )
+    except OSError:
+        names = []
+    if names:
+        workflows = []
+        for name in names[:_MAX_WORKFLOWS]:
+            try:
+                title = _workflow_title(read_text(folder / name), Path(name).stem)
+            except ParseError:
+                title = Path(name).stem
+            workflows.append((name, title))
+        found.append(
+            CiSystem("GitHub Actions", [f".github/workflows/{n}" for n in names], workflows)
+        )
+    for provider, relative in _CI_FILES:
+        if (root / relative).is_file():
+            found.append(CiSystem(provider, [relative]))
+    return found

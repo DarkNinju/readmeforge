@@ -45,9 +45,32 @@ def _cell(value: Any) -> str:
     return str(value).replace("|", "\\|").replace("\n", " ").replace("`", "'")
 
 
-def make_badges(info: ProjectInfo) -> list[str]:
-    """License, language and version badges as Markdown. Only URLs: nothing is fetched here."""
+_REPO = re.compile(
+    r"^https?://(github\.com|gitlab\.com)/([\w.-]+/[\w.-]+?)(?:\.git)?/?$", re.IGNORECASE
+)
+
+
+def _ci_badges(info: ProjectInfo) -> list[str]:
+    """Status badges for CI setups hosted on GitHub or GitLab (needs the repository URL)."""
+    match = _REPO.match(info.repository or "")
+    if not match:
+        return []
+    host, slug = match.group(1).lower(), match.group(2)
     badges: list[str] = []
+    for system in info.ci:
+        if host == "github.com" and system.provider == "GitHub Actions":
+            for file, title in system.workflows:
+                url = f"https://github.com/{slug}/actions/workflows/{quote(file)}"
+                badges.append(f"[![{title}]({url}/badge.svg)]({url})")
+        elif host == "gitlab.com" and system.provider == "GitLab CI":
+            base = f"https://gitlab.com/{slug}"
+            badges.append(f"[![pipeline]({base}/badges/HEAD/pipeline.svg)]({base}/-/pipelines)")
+    return badges
+
+
+def make_badges(info: ProjectInfo) -> list[str]:
+    """CI, license, language and version badges as Markdown. Nothing is fetched here."""
+    badges: list[str] = _ci_badges(info)
     if info.license:
         image = f"![License: {info.license}](https://img.shields.io/badge/License-{_shields(info.license)}-blue.svg)"
         badges.append(f"[{image}]({info.license_file})" if info.license_file else image)
