@@ -8,7 +8,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from jinja2 import ChoiceLoader, FileSystemLoader, StrictUndefined, TemplateError
+from jinja2.sandbox import SandboxedEnvironment
 
 from readmeforge.fileutils import load_toml
 from readmeforge.models import ProjectInfo
@@ -73,9 +74,13 @@ def load_strings(lang: str) -> dict[str, Any]:
     return load_toml(_TEMPLATE_DIR / "i18n" / f"{lang}.toml")
 
 
-def _environment() -> Environment:
-    env = Environment(
-        loader=FileSystemLoader(str(_TEMPLATE_DIR)),
+def _environment(extra_dir: Path | None = None) -> SandboxedEnvironment:
+    """Sandboxed, so a template downloaded from somewhere cannot run arbitrary code."""
+    folders = [FileSystemLoader(str(_TEMPLATE_DIR))]
+    if extra_dir is not None:  # a custom template may {% include %} its own neighbours...
+        folders.insert(0, FileSystemLoader(str(extra_dir)))  # ...or the built-in sections
+    env = SandboxedEnvironment(
+        loader=ChoiceLoader(folders),
         autoescape=False,  # Markdown, not HTML
         trim_blocks=True,
         lstrip_blocks=True,
@@ -94,9 +99,19 @@ def _repo_dir(info: ProjectInfo) -> str:
 
 
 def render(info: ProjectInfo, template: str = "standard", lang: str = "en") -> str:
-    """Render the README for `info`. Raises ValueError for an unknown template or language."""
+    """Render the README for `info`.
+
+    `template` is a built-in name or the path of your own Jinja2 file. Raises ValueError for an
+    unknown template or language, or when a custom template is broken.
+    """
+    custom: Path | None = None
     if template not in TEMPLATES:
-        raise ValueError(f"Unknown template '{template}' (choose from: {', '.join(TEMPLATES)})")
+        custom = Path(template).expanduser()
+        if not custom.is_file():
+            raise ValueError(
+                f"Unknown template '{template}' "
+                f"(choose from: {', '.join(TEMPLATES)}, or give the path of a Jinja2 file)"
+            )
     strings = load_strings(lang)
 
     groups = [
@@ -116,20 +131,22 @@ def render(info: ProjectInfo, template: str = "standard", lang: str = "en") -> s
         toc.append("dependencies")
     toc += ["structure", "contributing", "license"]
 
-    text = (
-        _environment()
-        .get_template(f"{template}.md.j2")
-        .render(
-            p=info,
-            t=strings,
-            lang=lang,
-            badges=make_badges(info),
-            repo_dir=_repo_dir(info),
-            show_requires=template != "detailed",
-            dependency_groups=dependency_groups,
-            toc=toc,
-        )
-    )
+    name = custom.name if custom else f"{template}.md.j2"
+    context = {
+        "p": info,
+        "t": strings,
+        "lang": lang,
+        "badges": make_badges(info),
+        "repo_dir": _repo_dir(info),
+        "show_requires": template != "detailed",
+        "dependency_groups": dependency_groups,
+        "toc": toc,
+    }
+    try:
+        env = _environment(custom.parent if custom else None)
+        text = env.get_template(name).render(**context)
+    except (TemplateError, UnicodeDecodeError) as exc:
+        raise ValueError(f"Problem in template {name}: {exc}") from exc
     return _tidy(text)
 
 

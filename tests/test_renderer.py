@@ -133,3 +133,17 @@ def test_templates_are_packaged_in_the_wheel_layout():
         assert (_TEMPLATE_DIR / f"{name}.md.j2").is_file()
     for lang in LANGUAGES:
         assert (_TEMPLATE_DIR / "i18n" / f"{lang}.toml").is_file()
+
+
+def test_custom_template_is_sandboxed(tmp_path):
+    template = tmp_path / "evil.md.j2"
+    template.write_text("{{ p.__class__.__mro__[1].__subclasses__() }}")
+    with pytest.raises(ValueError, match="Problem in template"):
+        render(bare(), str(template))
+
+
+def test_custom_template_syntax_error(tmp_path):
+    template = tmp_path / "bad.md.j2"
+    template.write_text("{% if %}")
+    with pytest.raises(ValueError, match=r"Problem in template bad\.md\.j2"):
+        render(bare(), str(template))

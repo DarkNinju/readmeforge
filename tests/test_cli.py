@@ -100,7 +100,8 @@ def test_lang_and_template_options(project):
 
 def test_invalid_option_values_are_rejected(project):
     assert runner.invoke(app, ["generate", str(project), "--lang", "de"]).exit_code == 2
-    assert runner.invoke(app, ["generate", str(project), "--template", "x"]).exit_code == 2
+    bad = runner.invoke(app, ["generate", str(project), "--template", "x"])
+    assert bad.exit_code == 1 and "Unknown template" in bad.output
 
 
 def test_missing_folder_is_a_clean_error(tmp_path):
@@ -167,3 +168,24 @@ def test_brackets_in_names_do_not_break_rich(tmp_path):
     (tmp_path / "package.json").write_text('{"name": "[bold]x[/bold]", "description": "[red]"}')
     result = runner.invoke(app, ["analyze", str(tmp_path)])
     assert result.exit_code == 0 and "[bold]x[/bold]" in result.output
+
+
+def test_custom_template_file(project, tmp_path_factory):
+    folder = tmp_path_factory.mktemp("tpl")
+    (folder / "mine.md.j2").write_text(
+        "# {{ p.name }} v{{ p.version }}\n\n{% include 'sections/license.md.j2' %}"
+    )
+    result = runner.invoke(
+        app, ["generate", str(project), "--template", str(folder / "mine.md.j2"), "--dry-run"]
+    )
+    assert result.exit_code == 0, result.output
+    assert result.stdout.startswith("# tmp-app v1.0.0")
+    assert "## License" in result.stdout  # a built-in section reused from the custom file
+
+
+def test_broken_custom_template_is_a_clean_error(project, tmp_path_factory):
+    folder = tmp_path_factory.mktemp("tpl")
+    (folder / "bad.md.j2").write_text("{{ p.nope }}")
+    result = runner.invoke(app, ["generate", str(project), "--template", str(folder / "bad.md.j2")])
+    assert result.exit_code == 1 and "Problem in template bad.md.j2" in result.output
+    assert not (project / "README.md").exists()

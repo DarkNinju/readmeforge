@@ -35,12 +35,6 @@ class Lang(str, Enum):
     fr = "fr"
 
 
-class TemplateName(str, Enum):
-    minimal = "minimal"
-    standard = "standard"
-    detailed = "detailed"
-
-
 def _fail(message: str) -> typer.Exit:
     errors.print(f"[bold red]Error:[/] {escape(message)}", soft_wrap=True)
     return typer.Exit(code=1)
@@ -79,14 +73,18 @@ def generate(
     ] = False,
     lang: Annotated[Lang, typer.Option("--lang", help="Language of the README.")] = Lang.en,
     template: Annotated[
-        TemplateName, typer.Option("--template", help="How much the README contains.")
-    ] = TemplateName.standard,
+        str,
+        typer.Option(
+            "--template",
+            help="minimal, standard or detailed - or the path of your own Jinja2 template.",
+        ),
+    ] = "standard",
 ) -> None:
     """Generate a README.md for the project in PATH."""
     try:
         info = analyze(path)
-        markdown = render(info, template.value, lang.value)
-    except ReadmeforgeError as exc:
+        markdown = render(info, template, lang.value)
+    except (ReadmeforgeError, ValueError) as exc:
         raise _fail(str(exc)) from exc
 
     for warning in info.warnings:
