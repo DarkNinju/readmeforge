@@ -1,0 +1,15 @@
+source "https://rubygems.org"
+gemspec
+
+gem "rake", "~> 13.0"
+
+group :development, :test do
+  gem "rspec"
+  gem "pry", "~> 0.14"
+end
+
+platforms :jruby do
+  gem "jruby-openssl"
+end
+
+gem "zeitwerk"
